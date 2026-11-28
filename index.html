@@ -1,0 +1,2067 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Space-Binder</title>
+<meta name="theme-color" content="#04060d">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Space-Binder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-startup-image" href="s_1320x2868.png" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="s_1206x2622.png" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="s_1290x2796.png" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="s_1179x2556.png" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="s_1284x2778.png" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="s_1170x2532.png" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="s_1125x2436.png" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="s_1242x2688.png" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="s_828x1792.png" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="s_750x1334.png" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<style>html{background:#04060d}body{margin:0;padding:0;background:#04060d}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+.appbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px}
+.appbar button{font:500 12px var(--font-body);letter-spacing:.04em;color:var(--ink);background:var(--glass-2);border:1px solid var(--hair-2);border-radius:999px;padding:8px 14px;cursor:pointer}
+.appbar button:active{background:var(--glass)}
+.appbar .am{font:400 12px var(--font-mono);color:var(--muted);flex-basis:100%}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@400;500&family=Orbitron:wght@500;700;800&display=swap">
+<style>
+/* Layout: a night-sky collector's album. Hero = title beside a rendered full moon with the collection progress as its orbit; then the set atlas, a frosted filter bar, and the cards set by set like pages of a star catalogue. One committed dark look. */
+:root {
+  color-scheme: dark;
+  --night: #04060d;
+  --night-2: #0a0e1c;
+  --glass: rgba(18, 22, 40, .62);
+  --glass-2: rgba(26, 31, 56, .78);
+  --hair: rgba(196, 204, 240, .12);
+  --hair-2: rgba(196, 204, 240, .22);
+  --ink: #eeedf6;
+  --muted: #a4a8c4;
+  --faint: #6c7194;
+  --moon: #e9d7a8;
+  --moon-deep: #c9a55f;
+  --link: #b7c3ff;
+  --danger: #f2998d;
+  --e-wotc: #f0b98a;
+  --e-ex: #f29db0;
+  --e-dp: #8fdcc9;
+  --e-bw: #c9d0e6;
+  --e-xy: #9fb3ff;
+  --e-sm: #a9dcff;
+  --e-swsh: #cdb4ff;
+  --e-sv: #b5e693;
+  --e-meg: #ffaed3;
+  --e-other: #a4a8c4;
+  --font-display: "Cormorant Garamond", "Cormorant", "Iowan Old Style", Georgia, serif;
+  --font-body: "Jost", "Futura", "Avenir Next", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { background: var(--night); }
+body { color: var(--ink); font-family: var(--font-body); font-weight: 400; font-size: 15px; line-height: 1.55; min-height: 100%; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.wrap {
+  position: relative; z-index: 1; max-width: 1140px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 40px; align-items: center; padding-block: 48px 28px; }
+.eyebrow { font-family: var(--font-body); font-weight: 500; font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--moon); margin: 0 0 18px; display: flex; align-items: center; gap: 12px; }
+.eyebrow::before { content: ""; width: 34px; height: 1px; background: linear-gradient(90deg, transparent, var(--moon)); }
+h1 { font-family: var(--font-display); font-weight: 500; font-style: italic; font-size: clamp(58px, 11vw, 124px); line-height: .86; margin: 0; letter-spacing: -.015em; text-wrap: balance; }
+h1 span { display: block; font-family: var(--font-body); font-style: normal; font-weight: 400; font-size: max(13px, .15em); letter-spacing: .42em; text-transform: uppercase; color: var(--muted); margin: 0 0 .6em .2em; }
+.lede { margin: 22px 0 0; color: var(--muted); max-width: 44ch; font-size: 16.5px; font-weight: 300; }
+.snapnote { display: inline-block; margin-top: 16px; font-size: 12.5px; color: var(--muted); border: 1px solid var(--hair-2); border-radius: 999px; padding: 5px 14px; }
+
+.moonbox { position: relative; width: 300px; max-width: 100%; aspect-ratio: 1; flex: none; display: grid; place-items: center; }
+.moonbox::before { content: ""; position: absolute; inset: 14%; border-radius: 50%; background: radial-gradient(circle, rgba(233, 215, 168, .32), rgba(233, 215, 168, .08) 45%, transparent 70%); filter: blur(18px); }
+#moon { position: absolute; width: 70%; height: 70%; border-radius: 50%; animation: drift 14s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateY(-3px) rotate(-1deg); } to { transform: translateY(3px) rotate(1deg); } }
+.moonbox svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.orbit { fill: none; stroke: var(--hair-2); stroke-width: 1; stroke-dasharray: 1 6; }
+.val { fill: none; stroke: var(--moon); stroke-width: 2; stroke-linecap: round; transition: stroke-dashoffset .9s ease; filter: drop-shadow(0 0 4px rgba(233, 215, 168, .7)); }
+.sat { fill: #fff6dc; filter: drop-shadow(0 0 6px var(--moon)); }
+.moonwrap { display: grid; justify-items: center; gap: 4px; }
+.moonlabel { text-align: center; display: grid; gap: 2px; }
+.moonlabel strong { font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.moonlabel span { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+
+.pricesum { margin: 0 0 28px; font-size: 14px; color: var(--muted); font-weight: 300; }
+.pricesum b { color: var(--moon); font-family: var(--font-mono); font-weight: 500; }
+
+/* Set atlas */
+.index { position: relative; background: linear-gradient(180deg, rgba(20, 25, 46, .72), rgba(10, 13, 26, .72)); border: 1px solid var(--hair); border-radius: 22px; padding: 6px 22px 16px; margin-bottom: 30px; box-shadow: 0 30px 80px -40px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .04); }
+.index-head { display: flex; align-items: center; gap: 14px; padding: 14px 0 10px; cursor: pointer; list-style: none; }
+.index-head::-webkit-details-marker { display: none; }
+.index-head h2 { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 30px; margin: 0; }
+.idx-hint { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.chev { margin-left: auto; width: 9px; height: 9px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); transition: transform .25s; }
+.index[open] .chev { transform: rotate(-135deg); }
+.idx-all { padding-bottom: 8px; }
+.allchip { font: inherit; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: transparent; border: 1px solid var(--hair-2); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+.allchip[aria-pressed="true"] { background: var(--moon); border-color: var(--moon); color: #1c160a; }
+.era-row { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 18px; padding: 14px 0; border-top: 1px solid var(--hair); }
+.era-label { display: flex; flex-direction: column; gap: 2px; padding-top: 5px; }
+.era-label b { display: inline-flex; align-items: center; gap: 9px; font-family: var(--font-display); font-weight: 600; font-size: 18px; line-height: 1.15; }
+.era-label small { color: var(--faint); font-family: var(--font-mono); font-size: 11px; padding-left: 17px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--era); flex: none; box-shadow: 0 0 10px var(--era); }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.setchip { font: inherit; font-size: 13.5px; color: var(--ink); text-align: left; background: rgba(8, 11, 22, .6); border: 1px solid var(--hair); border-radius: 12px; padding: 6px 11px 7px; cursor: pointer; display: grid; gap: 5px; min-width: 0; transition: border-color .2s, background .2s, transform .2s; }
+.setchip:hover { border-color: var(--hair-2); transform: translateY(-1px); }
+.setchip[aria-pressed="true"] { border-color: var(--era); background: rgba(30, 34, 60, .9); box-shadow: 0 0 0 1px var(--era), 0 0 22px -8px var(--era); }
+.sc-top { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+.sc-name { display: inline-flex; align-items: center; gap: 7px; }
+.sc-n { font-family: var(--font-mono); font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.setchip.done .sc-n { color: var(--moon); }
+.mini { height: 2px; background: var(--hair); border-radius: 2px; overflow: hidden; }
+.mini i { display: block; height: 100%; background: var(--era); box-shadow: 0 0 6px var(--era); }
+.code { font-family: var(--font-mono); font-weight: 500; font-size: 10px; letter-spacing: .06em; line-height: 1; color: var(--era); border: 1px solid color-mix(in srgb, var(--era) 55%, transparent); border-radius: 5px; padding: 3px 4px 2px; min-width: 26px; text-align: center; }
+
+/* Filter bar */
+.toolbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: rgba(4, 6, 13, .82); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-block: 1px solid var(--hair);
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px));
+  padding-block: 12px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--night); }
+.tools { display: flex; gap: 10px; align-items: center; max-width: 1140px; margin: 0 auto; }
+.search { flex: 1 1 auto; min-width: 0; position: relative; }
+.search svg { position: absolute; left: 15px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); stroke: var(--muted); fill: none; stroke-width: 1.8; }
+.search input { width: 100%; font: inherit; font-weight: 300; color: var(--ink); background: rgba(14, 18, 34, .9); border: 1px solid var(--hair); border-radius: 999px; padding: 10px 16px 10px 42px; }
+.search input::placeholder { color: var(--faint); }
+.search input:focus { border-color: var(--hair-2); outline: none; box-shadow: 0 0 0 3px rgba(233, 215, 168, .14); }
+.dds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 1140px; margin: 10px auto 0; }
+.select {
+  font: inherit; font-size: 14px; color: var(--ink); width: 100%; min-width: 0;
+  background-color: rgba(14, 18, 34, .9); border: 1px solid var(--hair); border-radius: 999px; padding: 9px 34px 9px 16px;
+  appearance: none; -webkit-appearance: none; cursor: pointer; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 19px) 52%, calc(100% - 14px) 52%; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.select:hover { border-color: var(--hair-2); }
+.setpick { position: relative; min-width: 0; }
+#setBtn { text-align: left; white-space: nowrap; overflow: hidden; }
+.setpanel { position: absolute; z-index: 50; left: 0; top: calc(100% + 6px); width: max(100%, 280px); max-height: min(70vh, 520px); overflow-y: auto; background: var(--night-2); border: 1px solid var(--hair-2); border-radius: 14px; padding: 6px; box-shadow: 0 18px 40px -12px rgba(0,0,0,.6); }
+.setpanel[hidden] { display: none; }
+.setpanel button { display: flex; justify-content: space-between; gap: 10px; width: 100%; font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 0; border-radius: 8px; padding: 7px 10px; text-align: left; cursor: pointer; }
+.setpanel button:hover { background: rgba(233, 215, 168, .1); }
+.setpanel button.sp-era { margin-top: 6px; font-weight: 600; color: var(--moon); letter-spacing: .04em; border-top: 1px solid var(--hair); border-radius: 0 0 8px 8px; padding-top: 9px; }
+.setpanel button.sp-set { padding-left: 22px; }
+.setpanel button.cur { background: rgba(233, 215, 168, .16); }
+.setpanel button span:last-child { color: var(--muted); font-family: var(--font-mono); font-size: 12px; }
+.select.on { border-color: var(--moon); color: var(--moon); }
+.select option, .select optgroup { color: var(--ink); background: var(--night-2); }
+.btn-add { font: inherit; font-weight: 500; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: #1c160a; background: linear-gradient(180deg, #f3e3b8, var(--moon-deep)); border: 0; border-radius: 999px; padding: 11px 18px; cursor: pointer; white-space: nowrap; box-shadow: 0 6px 22px -10px var(--moon); }
+.btn-add:disabled { opacity: .45; cursor: default; }
+.filtersum { margin: 18px 0 0; font-size: 14px; color: var(--muted); font-weight: 300; }
+.filtersum b { color: var(--moon); font-family: var(--font-mono); font-weight: 500; }
+
+/* Add panel */
+.addpanel { margin-top: 20px; background: var(--glass-2); border: 1px solid var(--hair-2); border-radius: 20px; padding: 22px; }
+.addpanel h2 { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 30px; margin: 0 0 4px; }
+.addpanel .hint { margin: 0 0 16px; color: var(--muted); font-size: 14px; font-weight: 300; }
+.grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.field { display: grid; gap: 5px; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+.field label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.field input { font: inherit; color: var(--ink); background: rgba(6, 9, 18, .8); border: 1px solid var(--hair); border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0; }
+.check { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; color: var(--ink); }
+.form-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+.btn-ghost { font: inherit; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: transparent; border: 1px solid var(--hair-2); border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+.formmsg { font-size: 14px; color: var(--muted); }
+
+/* Catalogue */
+.status { padding: 56px 0; text-align: center; color: var(--muted); }
+.status strong { display: block; color: var(--ink); font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 26px; margin-bottom: 4px; }
+section.era { padding-top: 56px; }
+.era-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding-bottom: 14px; position: relative; }
+.era-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, var(--era), color-mix(in srgb, var(--era) 20%, transparent) 40%, transparent); opacity: .7; }
+.era-head h2 { font-family: var(--font-display); font-weight: 500; font-style: italic; font-size: clamp(34px, 5.4vw, 52px); line-height: 1; margin: 0; display: inline-flex; align-items: center; gap: 16px; text-wrap: balance; }
+.era-head h2 .dot { width: 10px; height: 10px; }
+.era-head .count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; padding-bottom: 6px; }
+.set { padding-top: 26px; scroll-margin-top: 150px; }
+.set-head { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.set-head h3 { font-family: var(--font-body); font-size: 19px; font-weight: 500; letter-spacing: .01em; margin: 0; display: inline-flex; align-items: center; gap: 10px; }
+.set-head h3 .code { font-size: 11px; padding: 4px 6px 3px; }
+.set-meta { font-family: var(--font-mono); font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.set-meta .full { color: var(--moon); }
+.set-link { margin-left: auto; font-size: 13px; color: var(--link); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.set-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.set-link svg, .cm svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr)); gap: 12px; }
+.tile {
+  position: relative; display: flex; flex-direction: column; gap: 9px; min-width: 0;
+  background: linear-gradient(165deg, rgba(28, 33, 60, .78), rgba(12, 15, 30, .82) 55%);
+  border: 1px solid var(--hair); border-radius: 18px; padding: 15px 16px 13px;
+  transition: border-color .25s, box-shadow .25s, transform .25s;
+}
+.tile:hover { border-color: var(--hair-2); transform: translateY(-2px); box-shadow: 0 18px 40px -26px rgba(0, 0, 0, .9); }
+.tile.have {
+  border-color: rgba(233, 215, 168, .5);
+  background:
+    radial-gradient(120% 70% at 100% 0%, rgba(233, 215, 168, .16), transparent 60%),
+    linear-gradient(165deg, rgba(34, 33, 52, .85), rgba(14, 15, 28, .88) 60%);
+  box-shadow: 0 0 0 1px rgba(233, 215, 168, .12), 0 14px 40px -24px rgba(233, 215, 168, .55);
+}
+.t-img { display: block; width: min(100%, 190px); margin: 2px auto 0; aspect-ratio: 5 / 7; object-fit: contain; border-radius: 9px; background: rgba(6, 9, 18, .5); box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .9); }
+.t-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.t-set { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-set .dot { width: 6px; height: 6px; }
+.t-num { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0; color: var(--ink); border: 1px solid var(--hair-2); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+.t-name { font-family: var(--font-display); font-weight: 600; font-size: 25px; line-height: 1.05; overflow-wrap: anywhere; margin: 0; }
+.t-de { display: block; font-family: var(--font-body); font-weight: 300; font-size: 13px; color: var(--muted); margin-top: 3px; }
+.t-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { font-size: 11.5px; border-radius: 999px; padding: 1px 9px; border: 1px solid var(--hair); color: var(--muted); white-space: nowrap; }
+.pill.iss { border-color: var(--moon); color: var(--moon); }
+.pill.art { border-color: var(--e-swsh); color: var(--e-swsh); }
+.t-note { margin: 0; font-size: 13.5px; font-weight: 300; color: #c3c5da; overflow-wrap: anywhere; }
+.t-alt { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12.5px; color: var(--muted); border: 1px dashed var(--hair-2); border-radius: 12px; padding: 4px 6px 4px 11px; }
+.t-alt .cm { padding: 3px 2px; font-size: 12.5px; }
+.alt-l { letter-spacing: .04em; }
+.alt-p { font-family: var(--font-mono); color: var(--ink); }
+.t-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding-top: 2px; font-size: 13px; }
+.p-label { color: var(--faint); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; width: 100%; }
+.p-val { font-family: var(--font-mono); font-weight: 500; font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tile.have .p-val { color: var(--moon); }
+.p-val.empty { font-family: var(--font-body); font-weight: 300; font-size: 13px; color: var(--faint); }
+.p-date { font-size: 11px; color: var(--faint); }
+.p-trend { font-size: 11px; font-weight: 600; line-height: 1; cursor: help; }
+.p-trend.up { color: #3ea66b; }
+.p-trend.down { color: #d9534f; }
+.p-trend.flat { color: var(--muted); }
+.p-note { font-size: 11px; color: var(--muted); letter-spacing: .02em; }
+.p-alt { flex-basis: 100%; order: 10; font-size: 12px; color: var(--muted); }
+.p-alt b { font-family: var(--font-mono); font-weight: 500; color: var(--ink); opacity: .8; }
+.p-edit { margin-left: auto; font: inherit; font-size: 12px; color: var(--link); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.t-price input { font: inherit; font-family: var(--font-mono); width: 7em; color: var(--ink); background: rgba(6, 9, 18, .8); border: 1px solid var(--hair-2); border-radius: 9px; padding: 5px 9px; }
+.t-price input[aria-invalid="true"] { border-color: var(--danger); }
+.p-btn { font: inherit; font-size: 12px; color: var(--muted); background: transparent; border: 1px solid var(--hair-2); border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+.p-btn.p-save { background: var(--moon); color: #1c160a; border-color: var(--moon); font-weight: 500; }
+.t-foot { margin-top: auto; display: flex; align-items: center; gap: 8px; padding-top: 11px; border-top: 1px solid var(--hair); }
+.collect { font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); background: transparent; border: 1px solid var(--hair-2); border-radius: 999px; padding: 6px 13px 6px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background .2s, color .2s, border-color .2s; }
+.collect:hover { border-color: var(--moon); }
+.collect svg { width: 15px; height: 15px; }
+.collect svg path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.collect[aria-pressed="true"] { background: linear-gradient(180deg, #f3e3b8, var(--moon-deep)); border-color: transparent; color: #1c160a; }
+.collect[aria-pressed="true"] svg path { fill: currentColor; }
+.collect:disabled { opacity: .55; cursor: default; }
+.cm { margin-left: auto; font-size: 13px; color: var(--link); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; padding: 7px 2px; white-space: nowrap; }
+.cm:hover { text-decoration: underline; text-underline-offset: 3px; }
+.del { font: inherit; width: 30px; height: 30px; display: grid; place-items: center; background: transparent; border: 1px solid transparent; border-radius: 999px; color: var(--faint); cursor: pointer; flex: none; }
+.del svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+.del:hover { color: var(--danger); border-color: var(--hair); }
+.del.armed { width: auto; padding: 0 10px; color: var(--danger); border-color: var(--danger); font-size: 12px; }
+
+/* Gesammelt: deutlich golden */
+.tile.have { border: 2px solid var(--moon-deep); background: radial-gradient(120% 70% at 100% 0%, rgba(233, 215, 168, .28), transparent 60%), linear-gradient(165deg, rgba(52, 44, 28, .9), rgba(20, 17, 12, .92) 60%); box-shadow: 0 0 0 1px rgba(243, 227, 184, .55), 0 0 28px -4px rgba(233, 200, 120, .55), inset 0 1px 0 rgba(255, 240, 200, .35); }
+.tile.have .t-name { color: #f6e7b8; }
+.tile.have .t-num { border-color: var(--moon); color: var(--moon); }
+.tile.have .t-img { box-shadow: 0 0 0 2px var(--moon-deep), 0 10px 26px -12px rgba(0, 0, 0, .9), 0 0 22px -4px rgba(233, 200, 120, .6); }
+.setchip.done { background: linear-gradient(180deg, #f3e3b8, var(--moon-deep)); border-color: #fff1c8; color: #1c160a; box-shadow: 0 0 0 1px #fff1c8, 0 0 22px -4px rgba(233, 200, 120, .8); }
+.setchip.done .sc-n { color: #3a2c0c; font-weight: 500; }
+.setchip.done .code { color: #3a2c0c; border-color: rgba(58, 44, 12, .55); }
+.setchip.done .mini { background: rgba(58, 44, 12, .25); }
+.setchip.done .mini i { background: #3a2c0c; box-shadow: none; }
+.set-meta .full { background: linear-gradient(180deg, #f3e3b8, var(--moon-deep)); color: #1c160a; border-radius: 999px; padding: 1px 10px; font-weight: 500; }
+
+.chip-logo { height: 30px; max-width: 150px; object-fit: contain; display: block; }
+.set-logo { height: 52px; max-width: min(100%, 260px); object-fit: contain; display: block; }
+.era-logo { height: 76px; max-width: min(100%, 360px); object-fit: contain; display: block; }
+.era-logo-s { height: 40px; max-width: 170px; object-fit: contain; display: block; }
+.era-label b { align-items: center; }
+.sc-name { min-height: 30px; }
+.t-img { cursor: zoom-in; }
+.era-row { grid-template-columns: 1fr; gap: 12px; padding: 12px 0; }
+.era-label { all: unset; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "logo meta chev" "bar bar bar"; align-items: center; gap: 8px 16px; cursor: pointer; padding: 6px 4px; border-radius: 12px; width: 100%; }
+.era-label:hover { background: rgba(255, 255, 255, .03); }
+.era-label:focus-visible { outline: 2px solid var(--moon); outline-offset: 2px; }
+.era-label > b { grid-area: logo; }
+.era-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; justify-content: flex-end; text-align: right; }
+.era-meta small { color: var(--faint); font-family: var(--font-mono); font-size: 11.5px; padding: 0; }
+.era-meta .era-cnt { color: var(--muted); }
+.era-meta .era-cnt.full { color: var(--moon); }
+.era-mini { grid-area: bar; height: 2px; }
+.era-chev { grid-area: chev; width: 9px; height: 9px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); transition: transform .2s; margin: 0 6px 4px; }
+.era-row.open .era-chev { transform: rotate(-135deg); margin-top: 6px; margin-bottom: 0; }
+.t-alt { border-style: solid; border-color: var(--hair); font-size: 12px; margin-top: -2px; }
+.t-alt .alt-p { font-size: 12.5px; color: var(--muted); }
+.t-alt .alt-l { letter-spacing: .06em; text-transform: uppercase; font-size: 10.5px; color: var(--faint); }
+.t-set.long { font-size: 9.5px; letter-spacing: .05em; white-space: normal; line-height: 1.25; overflow: visible; }
+@media (max-width: 640px) {
+  .tools { flex-wrap: wrap; }
+  .tools .search { flex: 1 1 100%; }
+  .tools .search input { font-size: 16px; padding-block: 12px; }
+  .tools .btn-add, .tools #imgImp { flex: 1 1 0; white-space: nowrap; padding-block: 10px; }
+}
+.era-label .dot, .era-head h2 .dot { display: none; }
+.zoom { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); background: rgba(2, 3, 9, .86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transition: opacity .18s; cursor: zoom-out; }
+.zoom.on { opacity: 1; }
+.zoom img { width: min(100%, 520px, calc((100vh - 64px) * 5 / 7)); height: auto; aspect-ratio: 5 / 7; object-fit: contain; border-radius: 4.5% / 3.2%; box-shadow: 0 30px 90px -20px rgba(0, 0, 0, .95), 0 0 60px -10px rgba(233, 215, 168, .35); transform: scale(.94); transition: transform .18s; }
+.zoom.on img { transform: none; }
+.zoom-x { position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); right: 16px; width: 42px; height: 42px; border-radius: 999px; border: 1px solid var(--hair-2); background: rgba(14, 18, 34, .9); color: var(--ink); font: 26px/1 var(--font-body); cursor: pointer; }
+/* Hero: Beobachtungsprotokoll statt Beschreibung */
+.hero-title { grid-column: 1 / -1; container-type: inline-size; min-width: 0; }
+.hero-info { min-width: 0; align-self: center; }
+.hero-title .eyebrow { justify-content: center; text-align: center; }
+.hero-title .eyebrow::after { content: ""; width: 34px; height: 1px; background: linear-gradient(270deg, transparent, var(--moon)); }
+.hero-title h1 span { text-align: center; margin: 0 0 .6em; padding-left: .42em; }
+.hero-title { display: grid; grid-template-columns: max-content; justify-content: start; }
+.hero-title > * { min-width: 0; }
+.hero-title + .hero-info .log { margin-top: 0; }
+h1 { font-family: "Orbitron", var(--font-body); font-style: normal; font-weight: 700; font-size: clamp(22px, 5vw, 64px); font-size: min(130px, 10.6cqi); white-space: nowrap; line-height: .95; letter-spacing: .02em; text-transform: uppercase; background: linear-gradient(180deg, #ffffff 0%, #e9e6ff 45%, #b9b2e6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 18px rgba(170, 160, 255, .35)); }
+h1 span { -webkit-text-fill-color: var(--muted); color: var(--muted); filter: none; }
+.latest { margin-top: 18px; max-width: 460px; display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border: 1px solid var(--moon-deep); border-radius: 14px; background: linear-gradient(165deg, rgba(52, 44, 28, .7), rgba(20, 17, 12, .75)); box-shadow: 0 0 24px -8px rgba(233, 200, 120, .5); }
+.latest img { width: 58px; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 5px; flex: none; cursor: zoom-in; box-shadow: 0 0 0 1px var(--moon-deep); }
+.latest-t { display: grid; gap: 1px; min-width: 0; }
+.latest-k { font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--moon); }
+.latest-t b { font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.1; color: #f6e7b8; overflow-wrap: anywhere; }
+.latest-t span:not(.latest-k) { font-size: 12.5px; color: var(--muted); }
+.latest-p { font-family: var(--font-mono); color: var(--moon) !important; font-size: 14px !important; }
+.hero { padding-block: 56px 34px; }
+.moonbox { width: 340px; }
+.log { margin: 30px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 460px; border-top: 1px solid var(--hair-2); }
+.log div { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--hair); min-width: 0; }
+.log div:nth-child(odd) { border-right: 1px solid var(--hair); }
+.log div:nth-child(even) { padding-left: 16px; }
+.log dt { font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
+.log dd { margin: 0; font-family: var(--font-display); font-size: 23px; font-weight: 500; line-height: 1.1; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.log div:first-child dd { color: var(--moon); font-style: italic; }
+.moonlabel span { letter-spacing: .26em; }
+@media (max-width: 640px) { .moonbox { width: 260px; } .log { max-width: none; } .log dd { font-size: 20px; } }
+footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--hair); font-size: 13px; font-weight: 300; color: var(--faint); }
+footer a { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--moon); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 900px) and (min-width: 641px) { .dds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .hero { grid-template-columns: 1fr; padding-top: 30px; }
+  .moonwrap { justify-self: center; }
+  .moonbox { width: 240px; }
+  .toolbar { position: static; }
+  .dds { grid-template-columns: 1fr 1fr; }
+  .dds .setpick { grid-column: 1 / -1; }
+  .era-row { grid-template-columns: 1fr; }
+  .era-label { flex-direction: row; align-items: baseline; gap: 10px; }
+  .era-label small { padding-left: 0; }
+  .set-link { margin-left: 0; }
+  .index { padding-inline: 16px; }
+}
+/* ---------- Handy: App-Ansicht ---------- */
+.filt-btn, .tabbar { display: none; }
+@media (max-width: 640px) {
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  .hero { grid-template-columns: 132px minmax(0, 1fr); gap: 14px 16px; padding-block: 18px 8px; align-items: start; }
+  .hero-title { grid-column: 1 / -1; }
+  .hero-title .eyebrow { font-size: 10px; margin-bottom: 8px; }
+  .hero-title h1 span { font-size: 10px; margin-bottom: .5em; }
+  .moonwrap { grid-column: 1; grid-row: 2; justify-self: start; }
+  .moonbox { width: 132px; }
+  .moonlabel strong { font-size: 19px; }
+  .moonlabel span { font-size: 8px; letter-spacing: .1em; white-space: nowrap; }
+  .hero-info { display: contents; }
+  .log { grid-column: 1 / -1; grid-row: 3; margin: 2px 0 0; max-width: none; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--hair-2); }
+  .log div { padding: 6px 8px 7px 0; }
+  .log div:nth-child(even) { padding-left: 10px; }
+  .log dt { font-size: 8.5px; letter-spacing: .16em; margin-bottom: 2px; }
+  .log dd { font-size: 18px; }
+  .latest { grid-column: 2; grid-row: 2; align-self: center; margin-top: 0; padding: 8px 10px 8px 8px; gap: 10px; }
+  .latest-t span:not(.latest-k) { font-size: 11.5px; }
+  .latest img { width: 44px; }
+  .latest-t b { font-size: 18px; }
+  .index { margin-bottom: 14px; padding: 2px 14px 10px; border-radius: 16px; }
+  .index-head h2 { font-size: 24px; }
+  .era-row { padding: 10px 0; gap: 8px; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; margin-right: -14px; padding-right: 14px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .setchip { flex: none; scroll-snap-align: start; }
+  .toolbar { position: sticky; top: env(safe-area-inset-top, 0px); padding-block: 10px; }
+  .tools { flex-wrap: nowrap; gap: 8px; }
+  .tools .search { flex: 1 1 auto; }
+  .tools .search input { font-size: 16px; padding-block: 11px; }
+  .tools .btn-add, .tools #imgImp { display: none; }
+  .filt-btn { display: inline-flex; align-items: center; gap: 6px; flex: none; font: 500 13px var(--font-body); color: var(--ink); background: rgba(14, 18, 34, .9); border: 1px solid var(--hair-2); border-radius: 999px; padding: 10px 14px; cursor: pointer; }
+  .filt-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .toolbar.open .filt-btn { border-color: var(--moon); color: var(--moon); }
+  .dds { display: none; }
+  .toolbar.open .dds { display: grid; grid-template-columns: 1fr 1fr; }
+  .filtersum { margin-top: 10px; font-size: 13px; }
+  section.era { padding-top: 30px; }
+  .era-head { padding-bottom: 10px; }
+  .set { padding-top: 18px; scroll-margin-top: 80px; }
+  .set-head { margin-bottom: 10px; gap: 4px 10px; }
+  .set-link { font-size: 12px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tile { padding: 8px 8px 8px; gap: 5px; border-radius: 14px; }
+  .tile:hover { transform: none; }
+  .tile.have { border-width: 1.5px; }
+  .t-img { order: -1; width: 100%; margin: 0; border-radius: 7px; }
+  .t-top { font-size: 9px; letter-spacing: .08em; gap: 6px; }
+  .t-set.long { font-size: 8px; }
+  .t-num { font-size: 10px; padding: 0 6px; }
+  .t-name { font-size: 17px; }
+  .t-de { font-size: 11.5px; margin-top: 1px; }
+  .t-tags { display: none; }
+  .t-alt { font-size: 11px; padding: 3px 6px; gap: 2px 6px; }
+  .t-alt .lbl { display: none; }
+  .t-price { font-size: 12px; padding-top: 0; gap: 2px 8px; }
+  .p-label, .p-date { display: none; }
+  .p-val { font-size: 15px; }
+  .p-edit { font-size: 11px; }
+  .t-price input { width: 5.5em; }
+  .t-foot { padding-top: 7px; gap: 4px; }
+  .collect { padding: 7px; border-radius: 999px; }
+  .collect .lbl, .cm .lbl { display: none; }
+  .collect svg { width: 17px; height: 17px; }
+  .cm { padding: 7px 4px; }
+  .cm svg { width: 15px; height: 15px; }
+  .del { width: 30px; height: 30px; }
+  .tabbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); background: rgba(6, 8, 18, .92); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); border-top: 1px solid var(--hair); }
+  .tabbar button { display: grid; justify-items: center; gap: 3px; font: 500 10.5px var(--font-body); letter-spacing: .04em; color: var(--muted); background: none; border: 0; padding: 6px 0; cursor: pointer; border-radius: 12px; }
+  .tabbar button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .tabbar button[aria-pressed="true"] { color: var(--moon); }
+  .tabbar button[aria-pressed="true"] svg { fill: currentColor; }
+  .tabbar button:active { background: rgba(255, 255, 255, .05); }
+  .zoom { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  footer { margin-top: 40px; }
+}
+
+/* Trennkarten */
+#divOv { display: none; position: fixed; inset: 0; z-index: 300; background: #dcdde4; overflow: auto; color: #1a1a22; }
+#divOv.on { display: block; }
+.dv-bar { position: sticky; top: 0; z-index: 2; background: #12162a; color: #efe6cf; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; font-size: 14px; }
+.dv-bar label { display: flex; gap: 6px; align-items: center; }
+.dv-bar select { font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid #555; background: #1c2140; color: inherit; }
+.dv-bar input { width: 60px; font: inherit; padding: 4px 6px; border-radius: 6px; border: 1px solid #555; background: #1c2140; color: inherit; }
+.dv-bar button { font: inherit; padding: 6px 14px; border-radius: 999px; border: 1px solid #e9d7a8; background: transparent; color: #e9d7a8; cursor: pointer; }
+.dv-bar button.pri { background: #e9d7a8; color: #1c160a; }
+.dv-bar small { opacity: .75; flex-basis: 100%; }
+.dv-page { width: 210mm; height: 297mm; background: #fff; margin: 14px auto; display: grid; grid-template-columns: repeat(var(--cols), var(--w)); grid-template-rows: repeat(var(--rows), var(--h)); justify-content: center; align-content: center; box-shadow: 0 6px 24px rgba(0,0,0,.25); overflow: hidden; }
+.dv-card { position: relative; box-sizing: border-box; width: var(--w); height: var(--h); border: .25mm dashed #8a8a96; padding: 6mm 5mm; display: flex; flex-direction: column; align-items: center; text-align: center; color: #f1e6c6; overflow: hidden;
+  background:
+    radial-gradient(.35mm .35mm at 14% 18%, #f6ecc8 60%, transparent 62%), radial-gradient(.25mm .25mm at 82% 12%, #f6ecc8 60%, transparent 62%), radial-gradient(.3mm .3mm at 90% 40%, #e9d7a8 60%, transparent 62%),
+    radial-gradient(.25mm .25mm at 8% 62%, #e9d7a8 60%, transparent 62%), radial-gradient(.35mm .35mm at 76% 78%, #f6ecc8 60%, transparent 62%), radial-gradient(.25mm .25mm at 24% 88%, #e9d7a8 60%, transparent 62%),
+    radial-gradient(.2mm .2mm at 50% 8%, #f6ecc8 60%, transparent 62%), radial-gradient(.2mm .2mm at 38% 70%, #e9d7a8 60%, transparent 62%),
+    radial-gradient(120% 70% at 50% 38%, #1b2250 0%, #0b1024 55%, #05070f 100%); }
+.dv-card::before { content: ""; position: absolute; inset: 2.2mm; border: .3mm solid #e9d7a8; border-radius: 2.2mm; pointer-events: none; }
+.dv-card::after { content: ""; position: absolute; inset: 3.2mm; border: .15mm solid rgba(233, 215, 168, .45); border-radius: 1.6mm; pointer-events: none; }
+.dv-era { font: 500 6pt/1 "Jost", system-ui, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: #e9d7a8; margin: 1.4mm 0 0; }
+.dv-logo { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; padding: 2.5mm 0; }
+.dv-logo > .dv-moon { width: 100%; height: auto; min-height: 26mm; max-height: 100%; border-radius: 4mm; background: radial-gradient(90% 90% at 50% 40%, #fffdf3 0%, #f3e8c4 70%, #e4d29c 100%); box-shadow: 0 0 5mm rgba(233, 215, 168, .35); display: flex; align-items: center; justify-content: center; padding: 2.5mm; box-sizing: border-box; }
+.dv-logo img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.dv-name { font: italic 500 13pt/1.1 "Cormorant Garamond", Georgia, serif; color: #f6ecc8; margin: 0; }
+.dv-meta { font: 400 6pt/1 "DM Mono", ui-monospace, monospace; letter-spacing: .16em; color: #b9b08f; margin: 1.6mm 0 1.2mm; }
+.dv-light .dv-card { border-color: #b3b3bd; color: #1b2250;
+  background:
+    radial-gradient(.35mm .35mm at 14% 18%, #cdb26a 60%, transparent 62%), radial-gradient(.25mm .25mm at 82% 12%, #cdb26a 60%, transparent 62%), radial-gradient(.3mm .3mm at 90% 40%, #d9c48a 60%, transparent 62%),
+    radial-gradient(.25mm .25mm at 8% 62%, #d9c48a 60%, transparent 62%), radial-gradient(.35mm .35mm at 76% 78%, #cdb26a 60%, transparent 62%), radial-gradient(.25mm .25mm at 24% 88%, #d9c48a 60%, transparent 62%),
+    radial-gradient(.2mm .2mm at 50% 8%, #cdb26a 60%, transparent 62%), radial-gradient(.2mm .2mm at 38% 70%, #d9c48a 60%, transparent 62%),
+    radial-gradient(120% 70% at 50% 38%, #ffffff 0%, #fdf8ea 100%); }
+.dv-light .dv-card::before { border-color: #c4a24c; }
+.dv-light .dv-card::after { border-color: rgba(196, 162, 76, .5); }
+.dv-light .dv-era { color: #8a7133; }
+.dv-light .dv-logo > .dv-moon { background: none; box-shadow: none; border: .2mm solid rgba(196, 162, 76, .55); }
+.dv-light .dv-name { color: #1b2250; }
+.dv-light .dv-meta { color: #7a7a8c; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body.printing-div > *:not(#divOv) { display: none !important; }
+  body.printing-div { background: #fff !important; }
+  #divOv { position: static; overflow: visible; background: #fff; }
+  .dv-bar { display: none; }
+  .dv-page { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
+  .dv-page:last-child { page-break-after: auto; break-after: auto; }
+  .dv-card, .dv-card * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Karten-Look + einheitliche Preisboxen */
+.tile::before { content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 2px; border-radius: 0 0 4px 4px; background: var(--era, var(--hair-2)); opacity: .8; }
+.tile:hover { border-color: color-mix(in srgb, var(--era, #8890c0) 55%, transparent); box-shadow: 0 18px 40px -26px rgba(0, 0, 0, .9), 0 0 36px -22px var(--era, transparent); }
+.t-img { box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .9), 0 0 38px -16px var(--era, transparent); }
+.t-name { font-size: 23px; letter-spacing: -.005em; }
+.pill { background: rgba(255, 255, 255, .03); }
+.t-price { display: flex; flex-direction: column; align-items: stretch; gap: 7px; padding-top: 2px; }
+.t-price.editing { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.p-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(122px, 1fr)); gap: 8px; }
+.p-boxes.one { grid-template-columns: minmax(0, 1fr); }
+.pb { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 8px 12px 9px; border: 1px solid var(--hair); border-radius: 13px; background: rgba(6, 9, 18, .38); }
+.pb.main { border-color: var(--hair-2); background: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(6, 9, 18, .38) 70%); }
+.pb-l { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); white-space: nowrap; overflow: visible; }
+.pb.holo .pb-l { background: linear-gradient(100deg, #7fd8f2, #c6a8ff 40%, #ffb6d3 70%, #ffe39b); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 600; }
+.pb-v { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 7px; min-width: 0; }
+.pb .p-val { white-space: nowrap; }
+.pb .p-val.xl { font-size: 15.5px; }
+.p-boxes { align-content: start; align-items: start; }
+.t-price { flex: 0 0 auto; flex-wrap: nowrap; align-content: flex-start; }
+.t-price.editing { flex-wrap: wrap; }
+.pb { overflow: hidden; }
+.pb .p-val { font-size: 19px; }
+.pb.alt .p-val { color: var(--ink); opacity: .92; }
+.pb.open .p-val { font-size: 13px; opacity: .6; }
+.pb-link { display: inline-flex; color: var(--link); opacity: .8; margin-left: auto; align-self: center; }
+.pb-link svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
+.p-trend { font-size: 12px; }
+.p-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 11px; color: var(--faint); }
+.p-tag { border: 1px solid var(--hair); border-radius: 999px; padding: 0 8px; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.p-meta .p-edit { margin-left: auto; }
+@media (max-width: 520px) { .p-boxes { grid-template-columns: minmax(0, 1fr); } .pb { padding: 6px 10px 7px; } .pb-l { font-size: 9.5px; letter-spacing: .08em; } .pb .p-val { font-size: 14.5px; } .pb .p-trend { font-size: 10px; } .pb-v { gap: 4px; } .p-boxes { gap: 5px; } }
+/* ---------- Messe: Listenansicht ---------- */
+.view-btn { display: inline-flex; align-items: center; gap: 7px; flex: none; font: 500 13px var(--font-body); color: var(--ink); background: rgba(14, 18, 34, .9); border: 1px solid var(--hair-2); border-radius: 999px; padding: 9px 14px; cursor: pointer; }
+.view-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.view-btn:hover { border-color: var(--moon); }
+.filt-btn { position: relative; }
+.filt-btn.act::after { content: ""; position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--moon); box-shadow: 0 0 8px var(--moon); }
+.dds-tool { display: none; background-image: none !important; }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@media (min-width: 980px) { .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.row { position: relative; display: grid; grid-template-columns: 54px minmax(0, 1fr) auto 46px; grid-template-areas: "thumb main price cm" "det det det det"; align-items: center; column-gap: 12px; padding: 8px 8px 8px 10px; border: 1px solid var(--hair); border-radius: 15px; background: linear-gradient(160deg, rgba(28, 33, 60, .72), rgba(12, 15, 30, .8) 60%); overflow: hidden; }
+.row::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--era, var(--hair-2)); opacity: .85; }
+.row.have { border-color: rgba(233, 215, 168, .55); background: radial-gradient(90% 120% at 100% 0%, rgba(233, 215, 168, .16), transparent 60%), linear-gradient(160deg, rgba(44, 38, 30, .85), rgba(18, 16, 14, .9) 60%); }
+.r-thumb { grid-area: thumb; position: relative; width: 54px; aspect-ratio: 5 / 7; padding: 0; border: 0; border-radius: 6px; background: rgba(6, 9, 18, .6); overflow: hidden; cursor: zoom-in; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .9); }
+.r-thumb:disabled { cursor: default; }
+.r-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.row.have .r-thumb { box-shadow: 0 0 0 1.5px var(--moon-deep), 0 0 14px -4px rgba(233, 200, 120, .6); }
+.r-star { position: absolute; right: 2px; bottom: 2px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #f3e3b8, var(--moon-deep)); }
+.r-star svg { width: 11px; height: 11px; }
+.r-star svg path { fill: #1c160a; }
+.r-main { grid-area: main; font: inherit; color: inherit; background: none; border: 0; padding: 4px 0; margin: 0; text-align: left; cursor: pointer; min-width: 0; display: grid; gap: 3px; justify-items: start; }
+.r-name { font-family: var(--font-display); font-weight: 600; font-size: 20px; line-height: 1.05; overflow-wrap: anywhere; }
+.row.have .r-name { color: #f6e7b8; }
+.r-de { font-family: var(--font-body); font-weight: 300; font-size: 12px; color: var(--muted); margin-left: 7px; white-space: nowrap; }
+.r-sub { display: flex; align-items: center; gap: 6px; max-width: 100%; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.r-sub .code { font-size: 9.5px; padding: 2px 4px 1px; min-width: 0; flex: none; }
+.r-num { flex: none; }
+.r-num { font-family: var(--font-mono); color: var(--ink); font-size: 11.5px; }
+.r-set { overflow: hidden; text-overflow: ellipsis; }
+.r-have { font-size: 9.5px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: #1c160a; background: linear-gradient(180deg, #f3e3b8, var(--moon-deep)); border-radius: 999px; padding: 2px 8px 1px; }
+.r-price { grid-area: price; display: grid; justify-items: end; gap: 1px; text-align: right; }
+.r-pl { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+.r-pl.holo { background: linear-gradient(100deg, #7fd8f2, #c6a8ff 40%, #ffb6d3 70%, #ffe39b); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 600; }
+.r-pv { display: inline-flex; align-items: baseline; gap: 4px; font-family: var(--font-mono); font-weight: 500; font-size: 17px; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.row.have .r-pv { color: var(--moon); }
+.r-pv .p-trend { font-size: 10px; }
+.r-p2 { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.r-p2 b { font-family: var(--font-mono); font-weight: 500; color: var(--ink); opacity: .85; }
+.r-cond { font-size: 9.5px; letter-spacing: .05em; color: var(--faint); white-space: nowrap; }
+.r-none { font-size: 12px; color: var(--faint); }
+.r-cm { grid-area: cm; align-self: stretch; display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 46px; border-radius: 12px; border: 1px solid var(--hair-2); background: rgba(14, 18, 34, .75); color: var(--link); text-decoration: none; }
+.r-cm svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; }
+.r-cml { font: 500 9.5px var(--font-mono); letter-spacing: .08em; }
+.r-cm:active, .r-cm:hover { border-color: var(--link); background: rgba(30, 36, 66, .9); }
+.r-detail { grid-area: det; display: grid; gap: 10px; margin-top: 10px; padding: 12px 2px 2px; border-top: 1px solid var(--hair); }
+.r-detail .t-tags { display: flex; }
+.r-detail .t-foot { margin-top: 0; }
+.r-info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.r-info .p-edit { margin-left: auto; }
+.r-altlink { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--link); text-decoration: none; width: max-content; }
+.r-altlink svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
+.r-detail .t-foot .cm .lbl { display: inline; }
+.p-tag.cond { border-color: var(--hair-2); color: var(--ink); }
+section.era.results { padding-top: 18px; }
+body.searching #list { min-height: 100vh; }
+.results .era-head h2 { font-size: clamp(28px, 5vw, 40px); }
+.results .era-head .count { padding-bottom: 4px; }
+@media (max-width: 640px) {
+  .tools .view-btn span, .tools .filt-btn span { display: none; }
+  .tools .view-btn, .tools .filt-btn { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .tools #divBtn { display: none; }
+  .toolbar.open .dds .dds-tool { display: block; grid-column: 1 / -1; text-align: left; }
+  .era-label { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "logo chev" "meta meta" "bar bar"; gap: 4px 10px; }
+  .era-meta { justify-content: flex-start; text-align: left; }
+  .row { grid-template-columns: 48px minmax(0, 1fr) auto 44px; column-gap: 10px; padding: 7px 7px 7px 9px; border-radius: 14px; }
+  .r-thumb { width: 48px; }
+  .r-name { font-size: 18px; }
+  .r-de { display: block; margin: 1px 0 0; font-size: 11.5px; }
+  .r-pv { font-size: 16px; }
+  .r-detail .t-tags { display: flex; }
+  .section-gap { height: 0; }
+}
+@media (max-width: 370px) {
+  .row { grid-template-columns: 42px minmax(0, 1fr) auto 40px; column-gap: 8px; }
+  .r-thumb { width: 42px; }
+  .r-pv { font-size: 15px; }
+}
+
+@media (min-width: 1400px) {
+  .wrap, .tools, .dds { max-width: 1290px; }
+}
+/* ---------- Web: kleine Sets nebeneinander ---------- */
+@media (min-width: 900px) {
+  .sets { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 30px; }
+  .sets > .set { flex: 0 0 auto; max-width: 100%; min-width: 0; }
+  .sets > .set.big, .sets > .set:not(.small) { flex-basis: 100%; }
+  .tiles { grid-template-columns: repeat(auto-fill, 236px); }
+  .set.small .tiles { grid-template-columns: repeat(var(--n), 236px); }
+  .set.small .set-head { max-width: calc(var(--n) * 236px + (var(--n) - 1) * 12px); }
+  .set.small .set-link { margin-left: 0; }
+  .set.small .set-head h3 { min-width: 0; }
+}
+
+/* ---------- Kacheln: nichts ragt heraus ---------- */
+.tile { container-type: inline-size; }
+.tile .t-foot { flex-wrap: nowrap; min-width: 0; }
+.tile .t-foot .cm { min-width: 0; }
+.p-tag { white-space: normal; overflow-wrap: anywhere; }
+@container (max-width: 300px) {
+  .t-foot { gap: 4px; }
+  .t-foot .cm .lbl { display: none; }
+  .t-foot .cm::before { content: "CM"; font: 500 12px var(--font-mono); letter-spacing: .06em; }
+  .t-foot .collect { padding: 6px 11px 6px 9px; }
+  .t-foot .del { width: 28px; }
+}
+@container (max-width: 180px) {
+  .t-foot .collect .lbl { display: none; }
+  .t-foot .collect { padding: 7px; }
+}
+</style>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<nav class="tabbar" aria-label="Schnellzugriff">
+  <button type="button" id="tbTop"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Suche</span></button>
+  <button type="button" id="tbSets"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Sets</span></button>
+  <button type="button" id="tbMiss" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Fehlende</span></button>
+  <button type="button" id="tbAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Karte</span></button>
+  <button type="button" id="tbImg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg><span>Bilder</span></button>
+</nav>
+<div class="zoom" id="zoom" hidden role="dialog" aria-modal="true" aria-label="Kartenbild">
+  <img id="zoomImg" alt="">
+  <button type="button" class="zoom-x" id="zoomClose" aria-label="Schließen">×</button>
+</div>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-title">
+      <p class="eyebrow">Janiks Sammelalbum</p>
+      <h1><span>Pokémon TCG</span>Space-Binder</h1>
+    </div>
+    <div class="hero-info">
+      <dl class="log" aria-live="polite">
+        <div><dt>Mondphase</dt><dd id="logPhase">–</dd></div>
+        <div><dt>Restkosten</dt><dd id="logHave">–</dd></div>
+        <div><dt>Fehlen noch</dt><dd id="logOpen">–</dd></div>
+        <div><dt>Sets komplett</dt><dd id="logSets">–</dd></div>
+      </dl>
+      <div class="latest" id="latest" hidden>
+        <img id="latestImg" alt="">
+        <div class="latest-t"><span class="latest-k">Neueste Addition</span><b id="latestName"></b><span id="latestSet"></span><span class="latest-p" id="latestPrice"></span></div>
+      </div>
+    </div>
+    <div class="moonwrap" aria-live="polite">
+      <div class="moonbox">
+        <canvas id="moon" width="840" height="840" aria-hidden="true"></canvas>
+        <svg viewBox="0 0 300 300" aria-hidden="true">
+          <circle class="orbit" cx="150" cy="150" r="138"></circle>
+          <circle class="val" id="ringVal" cx="150" cy="150" r="138" stroke-dasharray="867.08" stroke-dashoffset="867.08"></circle>
+          <circle class="sat" id="ringMoon" cx="288" cy="150" r="4"></circle>
+        </svg>
+      </div>
+      <div class="moonlabel"><strong id="cnt">0 / 0</strong><span id="pct">Karten im Binder</span></div>
+    </div>
+  </header>
+
+  <p class="pricesum" id="priceSum" hidden></p>
+
+  <details class="index" id="index" open>
+    <summary class="index-head"><h2>Sets</h2><span class="idx-hint" id="idxHint"></span><span class="chev" aria-hidden="true"></span></summary>
+    <div class="idx-all"><button type="button" class="allchip" id="allSets">Alle Sets</button></div>
+    <div id="eraRows"></div>
+  </details>
+
+  <div id="tbAnchor" aria-hidden="true"></div>
+  <div class="toolbar">
+    <div class="tools">
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Name, Set oder Nr." aria-label="Suche nach Name, Set oder Nummer">
+      </label>
+      <button class="view-btn" id="viewBtn" type="button" aria-pressed="false"></button>
+      <button class="filt-btn" id="filtBtn" type="button" aria-expanded="false" aria-controls="ddsBox" aria-label="Filter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filter</span></button>
+      <button class="btn-add" id="openAdd" type="button">+ Karte</button>
+      <button class="btn-ghost" id="imgImp" type="button" hidden>Bilder laden</button><input type="file" id="imgFile" accept=".json,application/json" hidden>
+      <button class="btn-ghost" id="divBtn" type="button">Trennkarten</button>
+    </div>
+    <div class="dds" id="ddsBox">
+      <div class="setpick" id="setPick"><select id="setSel" aria-label="Set" hidden></select><button type="button" class="select" id="setBtn" aria-haspopup="listbox" aria-expanded="false"></button><div class="setpanel" id="setPanel" hidden></div></div>
+      <select class="select" id="show" aria-label="Sammelstatus">
+        <option value="alle">Alle Karten</option>
+        <option value="fehlt">Nur fehlende</option>
+        <option value="hab">Nur gesammelte</option>
+      </select>
+      <select class="select" id="art" aria-label="Kartenart">
+        <option value="alle">Alle Kartenarten</option>
+        <option value="art">Nur Full Arts</option>
+        <option value="normal">Nur Normal &amp; Holo</option>
+      </select>
+      <select class="select" id="price" aria-label="Preis">
+        <option value="">Alle Preise</option>
+        <option value="0-1">bis 1 €</option>
+        <option value="0-5">bis 5 €</option>
+        <option value="0-20">bis 20 €</option>
+        <option value="0-50">bis 50 €</option>
+        <option value="0-100">bis 100 €</option>
+        <option value="100-">über 100 €</option>
+        <option value="none">Ohne Preis</option>
+      </select>
+      <select class="select" id="sort" aria-label="Sortierung">
+        <option value="alt">Älteste Sets zuerst</option>
+        <option value="neu">Neueste Sets zuerst</option>
+        <option value="preis-auf">Preis aufsteigend</option>
+        <option value="preis-ab">Preis absteigend</option>
+      </select>
+      <button class="select dds-tool" id="divBtn2" type="button">Trennkarten drucken</button>
+    </div>
+  </div>
+  <p class="filtersum" id="filterSum"></p>
+
+  <form class="addpanel" id="addForm" autocomplete="off" hidden>
+    <h2>Karte ergänzen</h2>
+    <p class="hint">Schreib das Set so, wie es oben in der Übersicht steht, dann landet die Karte an der richtigen Stelle. Den Cardmarket-Link bekommst du, wenn du die Karte dort öffnest und die Adresse kopierst.</p>
+    <div class="grid-form">
+      <div class="field wide"><label for="fName">Kartenname</label><input id="fName" required maxlength="80" placeholder="z. B. Lunala"></div>
+      <div class="field"><label for="fSet">Set</label><input id="fSet" list="setList" maxlength="60" placeholder="z. B. Cosmic Eclipse"></div>
+      <div class="field"><label for="fNum">Nummer</label><input id="fNum" maxlength="20" placeholder="z. B. 241"></div>
+      <div class="field wide"><label for="fCm">Cardmarket-Link (optional)</label><input id="fCm" type="url" maxlength="300" placeholder="https://www.cardmarket.com/de/Pokemon/Products/Singles/…"></div>
+      <div class="field wide"><label for="fNote">Notiz</label><input id="fNote" maxlength="160" placeholder="z. B. Mond im Hintergrund"></div>
+      <label class="check field wide"><input type="checkbox" id="fHave"> Hab ich schon</label>
+    </div>
+    <datalist id="setList"></datalist>
+    <div class="form-actions">
+      <button class="btn-add" id="fBtn" type="submit">Hinzufügen</button>
+      <button class="btn-ghost" id="closeAdd" type="button">Schließen</button>
+      <span class="formmsg" id="fMsg" role="status"></span>
+    </div>
+  </form>
+
+  <main id="list">
+    <div class="status"><strong>Liste wird geladen</strong>Einen Moment, die Karten kommen gleich.</div>
+  </main>
+
+  <footer>
+    Quellen: <a href="https://woahpoke.com/space-pokemon-cards/" target="_blank" rel="noopener">woahpoke Space</a>, <a href="https://woahpoke.com/sky-pokemon-cards/" target="_blank" rel="noopener">woahpoke Sky</a>, <a href="https://cardcodex.com/blog/night-sky-themed-pokemon-cards/" target="_blank" rel="noopener">Card Codex</a>, <a href="https://www.binderdex.com/binder-ideas/space-pokemon-binder-page-ideas" target="_blank" rel="noopener">binderdex</a>, <a href="https://www.elitefourum.com/t/moon-art/34910" target="_blank" rel="noopener">Elite Fourum</a> und <a href="https://rarecandy.com/blog/all-30th-celebration-illustration-rares-and-SIRs" target="_blank" rel="noopener">Rare Candy</a>, dazu Janiks eigene Funde aus jedem Set. Die Cardmarket-Buttons öffnen die Karte schon gefiltert auf die Sprache und den Zustand, für die der Preis gilt (EX oder besser bei teureren, NM oder besser bei günstigen Karten). Das oberste Angebot ist dann das günstigste. Kartenbilder von <a href="https://tcgdex.dev" target="_blank" rel="noopener">TCGdex</a> und der <a href="https://pokemontcg.io" target="_blank" rel="noopener">Pokémon TCG API</a>.
+  </footer>
+</div>
+
+<script src="data.js"></script><script>window.SPACE_APP=true;if("serviceWorker"in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+<script>
+(function () {
+  /* Eras and sets in release order (English release, Japanese-only sets at their JP date). */
+  var ERAS = [
+    { k: "wotc", label: "Wizards of the Coast", years: "1999–2003" },
+    { k: "ex", label: "EX-Ära", years: "2003–2007" },
+    { k: "dp", label: "Diamant & Perl, Platin, HGSS", years: "2007–2011" },
+    { k: "bw", label: "Schwarz & Weiß", years: "2011–2013" },
+    { k: "xy", label: "XY", years: "2014–2016" },
+    { k: "sm", label: "Sonne & Mond", years: "2017–2019" },
+    { k: "swsh", label: "Schwert & Schild", years: "2020–2023" },
+    { k: "sv", label: "Karmesin & Purpur", years: "2023–2025" },
+    { k: "meg", label: "Mega-Entwicklung", years: "seit 2025" },
+    { k: "other", label: "Weitere Sets", years: "" }
+  ];
+  var SETS = [
+    ["Base Set", "1999-01", "wotc"], ["Jungle", "1999-06", "wotc"], ["Wizards Black Star Promos", "1999-07", "wotc", "ab 1999"],
+    ["Fossil", "1999-10", "wotc"], ["Team Rocket", "2000-04", "wotc"], ["Gym Heroes", "2000-08", "wotc"], ["Neo Genesis", "2000-12", "wotc"], ["Neo Discovery", "2001-06", "wotc"],
+    ["Neo Revelation", "2001-09", "wotc"], ["Neo Destiny", "2002-02", "wotc"], ["Expedition Base Set", "2002-09", "wotc"],
+    ["Aquapolis", "2003-01", "wotc"], ["Skyridge", "2003-05", "wotc"],
+    ["Base Set 2", "2000-02", "wotc"], ["Gym Challenge", "2000-10", "wotc"], ["Legendary Collection", "2002-05", "wotc"],
+    ["EX Ruby & Sapphire", "2003-07", "ex"], ["Nintendo Black Star Promos", "2003-07-b", "ex", "2003 bis 2006"], ["EX Sandstorm", "2003-09", "ex"], ["EX Dragon", "2003-11", "ex"],
+    ["EX Team Magma vs Team Aqua", "2004-03", "ex"], ["EX Hidden Legends", "2004-06", "ex"], ["EX FireRed & LeafGreen", "2004-08", "ex"],
+    ["EX Team Rocket Returns", "2004-11", "ex"], ["EX Deoxys", "2005-02", "ex"], ["EX Emerald", "2005-05", "ex"],
+    ["POP Series 2", "2005-08", "ex"], ["EX Unseen Forces", "2005-08-b", "ex"], ["EX Delta Species", "2005-10", "ex"],
+    ["EX Legend Maker", "2006-02", "ex"], ["EX Holon Phantoms", "2006-05", "ex"], ["Crystal Guardians", "2006-08", "ex"],
+    ["EX Dragon Frontiers", "2006-11", "ex"], ["EX Power Keepers", "2007-02", "ex"],
+    ["Diamond & Pearl", "2007-05", "dp"], ["Mysterious Treasures", "2007-08", "dp"], ["Secret Wonders", "2007-11", "dp"],
+    ["Great Encounters", "2008-02", "dp"], ["Majestic Dawn", "2008-05", "dp"], ["Legends Awakened", "2008-08", "dp"],
+    ["Stormfront", "2008-11", "dp"], ["Platinum", "2009-02", "dp"], ["Rising Rivals", "2009-05", "dp"],
+    ["Pokémon Rumble", "2009-06", "dp"], ["Supreme Victors", "2009-08", "dp"], ["Arceus", "2009-11", "dp"],
+    ["HeartGold & SoulSilver", "2010-02", "dp"], ["HGSS Black Star Promos", "2010-02-b", "dp", "ab 2010"], ["Unleashed", "2010-05", "dp"], ["Undaunted", "2010-08", "dp"],
+    ["Triumphant", "2010-11", "dp"], ["Call of Legends", "2011-02", "dp"],
+    ["Black & White", "2011-04", "bw"], ["BW Black Star Promos", "2011-04-b", "bw", "ab 2011"], ["Next Destinies", "2012-02", "bw"], ["Dark Explorers", "2012-05", "bw"], ["Dragons Exalted", "2012-08", "bw"],
+    ["Boundaries Crossed", "2012-11", "bw"], ["Plasma Storm", "2013-02", "bw"], ["Plasma Blast", "2013-08", "bw"], ["Legendary Treasures", "2013-11", "bw"],
+    ["Kalos Starter Set", "2013-11", "xy"], ["XY", "2014-02", "xy"], ["XY Black Star Promos", "2014-02-b", "xy", "ab 2014"], ["Flashfire", "2014-05", "xy"], ["Furious Fists", "2014-08", "xy"], ["Phantom Forces", "2014-11", "xy"],
+    ["Primal Clash", "2015-02", "xy"], ["Double Crisis", "2015-03", "xy"], ["Roaring Skies", "2015-05", "xy"], ["Ancient Origins", "2015-08", "xy"], ["BREAKthrough", "2015-11", "xy"], ["BREAKpoint", "2016-02", "xy"], ["Generations", "2016-02-b", "xy"], ["Fates Collide", "2016-05", "xy"], ["Steam Siege", "2016-11", "xy"],
+    ["SM Black Star Promos", "2017-02", "sm", "ab 2017"], ["Sun & Moon", "2017-02-b", "sm"], ["Guardians Rising", "2017-05", "sm"], ["Burning Shadows", "2017-08", "sm"], ["Shining Legends", "2017-10", "sm"], ["Crimson Invasion", "2017-11", "sm"], ["Ultra Prism", "2018-02", "sm"], ["Forbidden Light", "2018-05", "sm"],
+    ["Celestial Storm", "2018-08", "sm"], ["Lost Thunder", "2018-11", "sm"], ["Team Up", "2019-02", "sm"], ["Unbroken Bonds", "2019-05", "sm"], ["Unified Minds", "2019-08", "sm"], ["Hidden Fates", "2019-08-b", "sm"], ["Cosmic Eclipse", "2019-11", "sm"],
+    ["SWSH Black Star Promos", "2019-11", "swsh", "ab 2019"], ["S-P Promos (JP)", "2019-12", "swsh", "ab 2019, Japan"], ["Sword & Shield", "2020-02", "swsh"], ["Rebel Clash", "2020-05", "swsh"], ["Darkness Ablaze", "2020-08", "swsh"], ["Champion's Path", "2020-09", "swsh"], ["Vivid Voltage", "2020-11", "swsh"], ["Shining Fates", "2021-02", "swsh"], ["Battle Styles", "2021-03", "swsh"],
+    ["Chilling Reign", "2021-06", "swsh"], ["Evolving Skies", "2021-08", "swsh"], ["Fusion Strike", "2021-11", "swsh"],
+    ["Brilliant Stars", "2022-02", "swsh"], ["Astral Radiance", "2022-05", "swsh"], ["Pokémon GO", "2022-07", "swsh"], ["Lost Origin", "2022-09", "swsh"],
+    ["Silver Tempest", "2022-11", "swsh"], ["Crown Zenith", "2023-01", "swsh"],
+    ["Scarlet & Violet", "2023-03", "sv"], ["SV Black Star Promos", "2023-03-b", "sv", "ab 2023"], ["Paldea Evolved", "2023-06", "sv"],
+    ["Obsidian Flames", "2023-08", "sv"], ["151", "2023-09", "sv"], ["Paradox Rift", "2023-11", "sv"], ["Paldean Fates", "2024-01", "sv"], ["Temporal Forces", "2024-03", "sv"],
+    ["Twilight Masquerade", "2024-05", "sv"], ["Shrouded Fable", "2024-08", "sv"], ["Stellar Crown", "2024-09", "sv"], ["Surging Sparks", "2024-11", "sv"],
+    ["Prismatic Evolutions", "2025-01", "sv"], ["Journey Together", "2025-03", "sv"], ["Destined Rivals", "2025-05", "sv"], ["Black Bolt", "2025-07", "sv"],
+    ["White Flare", "2025-07-b", "sv"],
+    ["Mega Evolution", "2025-09", "meg"], ["MEP Black Star Promos", "2025-09-b", "meg", "ab 2025"], ["Phantasmal Flames", "2025-11", "meg"], ["Ascended Heroes", "2026-01", "meg"],
+    ["Perfect Order", "2026-03", "meg"], ["Chaos Rising", "2026-05", "meg"], ["Pitch Black", "2026-07", "meg"],
+    ["30th Celebration", "2026-09", "meg"], ["Delta Reign", "2026-11", "meg"]
+  ];
+  var CODES = {
+    "Base Set": "BS", "Jungle": "JU", "Wizards Black Star Promos": "PR", "Fossil": "FO", "Team Rocket": "TR",
+    "Gym Heroes": "G1", "Neo Genesis": "N1", "Neo Discovery": "N2",
+    "Neo Revelation": "N3", "Neo Destiny": "N4", "Expedition Base Set": "EX", "Aquapolis": "AQ", "Skyridge": "SK",
+    "Base Set 2": "B2", "Gym Challenge": "G2", "Legendary Collection": "LC", "EX Ruby & Sapphire": "RS",
+    "EX Team Magma vs Team Aqua": "MA", "EX Hidden Legends": "HL", "EX FireRed & LeafGreen": "RG", "EX Team Rocket Returns": "TRR",
+    "EX Emerald": "EM", "EX Unseen Forces": "UF", "EX Delta Species": "DS", "EX Legend Maker": "LM", "EX Holon Phantoms": "HP",
+    "EX Dragon Frontiers": "DF", "EX Power Keepers": "PK",
+    "EX Sandstorm": "SS", "EX Dragon": "DR", "EX Deoxys": "DX", "POP Series 2": "P2", "Crystal Guardians": "CG",
+    "Diamond & Pearl": "DP", "Secret Wonders": "SW", "Great Encounters": "GE", "Majestic Dawn": "MD", "Stormfront": "SF",
+    "Rising Rivals": "RR", "HeartGold & SoulSilver": "HS", "Unleashed": "UL", "Undaunted": "UD", "Triumphant": "TM", "Call of Legends": "CL",
+    "Mysterious Treasures": "MT", "Legends Awakened": "LA", "Platinum": "PL", "Supreme Victors": "SV", "Arceus": "AR",
+    "Dark Explorers": "DEX", "Black & White": "BLW", "Next Destinies": "NXD", "Dragons Exalted": "DRX", "Boundaries Crossed": "BCR", "Plasma Storm": "PLS", "Plasma Blast": "PLB", "Legendary Treasures": "LTR", "Roaring Skies": "ROS", "Kalos Starter Set": "KSS", "XY": "XY", "XY Black Star Promos": "XYP", "Nintendo Black Star Promos": "NP", "HGSS Black Star Promos": "HGSSP", "Pokémon Rumble": "RU", "BW Black Star Promos": "BWP", "Flashfire": "FLF", "Furious Fists": "FFI", "Phantom Forces": "PHF", "Primal Clash": "PRC", "Double Crisis": "DCR", "Sun & Moon": "SUM", "Burning Shadows": "BUS", "Shining Legends": "SLG", "Crimson Invasion": "CIN", "Ultra Prism": "UPR", "Lost Thunder": "LOT", "Team Up": "TEU", "Ancient Origins": "AOR", "BREAKthrough": "BKT", "BREAKpoint": "BKP", "Generations": "GEN", "Fates Collide": "FCO", "Steam Siege": "STS",
+    "SM Black Star Promos": "SMP", "Guardians Rising": "GRI", "Forbidden Light": "FLI", "Celestial Storm": "CES", "Cosmic Eclipse": "CEC", "Unbroken Bonds": "UNB", "Unified Minds": "UNM", "Hidden Fates": "HIF",
+    "SWSH Black Star Promos": "SWSH", "S-P Promos (JP)": "S-P", "Sword & Shield": "SSH", "Rebel Clash": "RCL", "Darkness Ablaze": "DAA", "Champion's Path": "CPA", "Vivid Voltage": "VIV", "Shining Fates": "SHF", "Battle Styles": "BST", "Chilling Reign": "CRE", "Evolving Skies": "EVS", "Fusion Strike": "FST",
+    "Brilliant Stars": "BRS", "Astral Radiance": "ASR", "Pokémon GO": "PGO", "Lost Origin": "LOR", "Silver Tempest": "SIT", "Crown Zenith": "CRZ",
+    "Scarlet & Violet": "SVI", "SV Black Star Promos": "SVP", "Paldea Evolved": "PAL", "Obsidian Flames": "OBF", "151": "MEW", "Paradox Rift": "PAR",
+    "Paldean Fates": "PAF", "Temporal Forces": "TEF", "Twilight Masquerade": "TWM", "Shrouded Fable": "SFA", "Stellar Crown": "SCR", "Surging Sparks": "SSP", "Prismatic Evolutions": "PRE", "Journey Together": "JTG",
+    "Destined Rivals": "DRI", "Black Bolt": "BLK", "White Flare": "WHT", "Mega Evolution": "MEG", "MEP Black Star Promos": "MEP", "Phantasmal Flames": "PFL",
+    "Ascended Heroes": "ASC", "Perfect Order": "POR", "Chaos Rising": "CRI", "Pitch Black": "PBL", "30th Celebration": "30C", "Delta Reign": "DLR"
+  };
+  function codeBadge(name) {
+    var b = el("span", "code", CODES[name] || name.replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase());
+    b.setAttribute("aria-hidden", "true");
+    return b;
+  }
+  function ik(k) { return "k_" + k.replace(/[^A-Za-z0-9]+/g, "_"); }
+  function pic(kind, name, cls, alt) {
+    var u = state.imgs[ik(kind + ":" + name)];
+    if (!u || !/^(https:\/\/|\/_blob\/|i_)/.test(u)) return null;
+    var im = el("img", cls); im.alt = alt || ""; im.decoding = "async";
+    var SZ = { "chip-logo": [2900, 150, 40], "set-logo": [8400, 270, 74], "era-logo": [16000, 380, 104], "era-logo-s": [4600, 180, 56] }[cls];
+    if (SZ) im.addEventListener("load", function () {
+      var r = im.naturalWidth / im.naturalHeight; if (!r || !isFinite(r)) return;
+      var h = Math.sqrt(SZ[0] / r); h = Math.min(h, SZ[2], SZ[1] / r);
+      im.style.height = Math.round(h) + "px"; im.style.width = Math.round(h * r) + "px"; im.style.maxWidth = "100%";
+    });
+    im.src = u;
+    im.addEventListener("error", function () { im.remove(); });
+    return im;
+  }
+  var ALIAS = { "expedition": "Expedition Base Set", "ex crystal guardians": "Crystal Guardians", "basis-set": "Base Set", "base": "Base Set" };
+  var SETMAP = {};
+  SETS.forEach(function (s, i) { SETMAP[s[0].toLowerCase()] = { name: s[0], key: (/Promos/.test(s[0]) ? "9999-" : "") + s[1], era: s[2], when: s[3] || s[1].slice(0, 4), idx: i }; });
+  var ERAMAP = {};
+  ERAS.forEach(function (e, i) { e.idx = i; ERAMAP[e.k] = e; });
+
+  var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
+  var EXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  var TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg>';
+
+  var state = { cards: [], loaded: false, set: "alle", show: "alle", sort: "alt", q: "", db: null, canWrite: true, pending: {}, armed: null, error: "", editing: null, editDraft: null, price: "", snapshot: false, art: "alle", imgs: {}, openEras: {}, view: "", open: {} };
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function parseEuro(v) { var s = String(v || "").trim().replace(/[\s€]/g, "").replace(",", "."); if (s === "") return null; var n = Number(s); return isFinite(n) && n >= 0 ? n : null; }
+  function fmt(n) { return n.toLocaleString("de-DE", { style: "currency", currency: "EUR" }); }
+  function hasPrice(c) { return typeof c.price === "number" && isFinite(c.price); }
+  function eraVar(k) { return "var(--e-" + (ERAMAP[k] ? k : "other") + ")"; }
+
+  function setName(c) {
+    var raw = String(c.set || "").trim();
+    var low = raw.toLowerCase();
+    if (ALIAS[low]) return ALIAS[low];
+    if (SETMAP[low]) return SETMAP[low].name;
+    return raw || "Ohne Set";
+  }
+  function setInfo(name) {
+    var m = SETMAP[name.toLowerCase()];
+    return m || { name: name, key: "9999-" + name.toLowerCase(), era: "other", when: "", idx: 9999 };
+  }
+  function numCmp(a, b) { return String(a.number || "").localeCompare(String(b.number || ""), "de", { numeric: true, sensitivity: "base" }); }
+
+  try {
+    var saved = JSON.parse(localStorage.getItem("spacebinder-ui3") || "{}");
+    if (saved.set) state.set = saved.set;
+    if (saved.show) state.show = saved.show;
+    if (saved.sort) state.sort = saved.sort;
+    if (saved.openEras) state.openEras = saved.openEras;
+    if (saved.view === "list" || saved.view === "tiles") state.view = saved.view;
+  } catch (e) {}
+  function saveUi() { try { localStorage.setItem("spacebinder-ui3", JSON.stringify({ set: state.set, show: state.show, sort: state.sort, openEras: state.openEras, view: state.view })); } catch (e) {} }
+  try { if (window.innerWidth < 640 && !window.SPACE_SNAPSHOT) $("index").open = false; } catch (e) {}
+  if (!state.view) state.view = window.innerWidth < 700 ? "list" : "tiles";
+  $("sort").value = state.sort;
+  if ($("sort").value !== state.sort) { state.sort = "alt"; $("sort").value = "alt"; }
+
+  /* ---------- night sky ---------- */
+  (function sky() {
+    /* Himmel: ziehende Nebel + Parallax-Sterne beim Scrollen + Meteorschauer */
+    var cv = $("sky"), ctx = cv.getContext("2d");
+    if (!ctx) return;
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0, T0 = performance.now();
+    var TINTS = ["255,255,255", "214,226,255", "255,236,206", "236,240,255", "200,214,255"];
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    var bg = document.createElement("canvas");
+    function buildBg() {
+      bg.width = W; bg.height = H; var b = bg.getContext("2d");
+      var g = b.createLinearGradient(0, 0, W * .3, H); g.addColorStop(0, "#070a1c"); g.addColorStop(.55, "#04060f"); g.addColorStop(1, "#020309");
+      b.fillStyle = g; b.fillRect(0, 0, W, H);
+    }
+    function mk(n, maxR) { var a = []; for (var i = 0; i < n; i++) { var m = Math.pow(Math.random(), 3); a.push({ x: Math.random(), y: Math.random(), r: (.3 + m * maxR) * dpr, a: .3 + m * .7, t: TINTS[(Math.random() * 5) | 0], p: rnd(0, 6.28), s: rnd(.4, 1.4) }); } return a; }
+    var layers = [];
+    function drawLayer(list, t, oy) {
+      for (var i = 0; i < list.length; i++) {
+        var s = list[i], x = s.x * W, y = ((s.y * H + oy) % H + H) % H;
+        var al = reduce ? s.a : s.a * (.6 + .4 * Math.sin(s.p + t * .0012 * s.s));
+        ctx.fillStyle = "rgba(" + s.t + "," + al.toFixed(3) + ")"; ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.283); ctx.fill();
+      }
+    }
+    /* nebula */
+    var nb = document.createElement("canvas"), nctx = nb.getContext("2d"), NW = 160, NH = 96; nb.width = NW; nb.height = NH;
+    var nimg = nctx.createImageData(NW, NH), P = new Uint8Array(512);
+    (function () { var p = []; for (var i = 0; i < 256; i++) p[i] = i; for (i = 255; i > 0; i--) { var j = (Math.random() * (i + 1)) | 0, k = p[i]; p[i] = p[j]; p[j] = k; } for (i = 0; i < 512; i++) P[i] = p[i & 255]; })();
+    function fd(t) { return t * t * (3 - 2 * t); }
+    function h3(x, y, z) { return P[(P[(P[x & 255] + y) & 511] + z) & 511] / 255; }
+    function nz(x, y, z) {
+      var xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), u = fd(x - xi), v = fd(y - yi), w = fd(z - zi);
+      function L(a, b, t) { return a + (b - a) * t; }
+      return L(L(L(h3(xi, yi, zi), h3(xi + 1, yi, zi), u), L(h3(xi, yi + 1, zi), h3(xi + 1, yi + 1, zi), u), v), L(L(h3(xi, yi, zi + 1), h3(xi + 1, yi, zi + 1), u), L(h3(xi, yi + 1, zi + 1), h3(xi + 1, yi + 1, zi + 1), u), v), w);
+    }
+    function nebula(t) {
+      var z = (t - T0) * .00006, d = nimg.data;
+      for (var y = 0; y < NH; y++) for (var x = 0; x < NW; x++) {
+        var fx = x / NW * 3, fy = y / NH * 1.8;
+        var a = nz(fx + z, fy, z * .7) * .6 + nz(fx * 2.1 - z, fy * 2.1, z) * .3 + nz(fx * 4.3, fy * 4.3 + z, z * 1.3) * .1;
+        var b = nz(fx * 1.3 + 7, fy * 1.3 - z * .8, z + 3), m = Math.max(0, (a - .45) / .55); m = m * m * 1.6;
+        var k = (y * NW + x) * 4;
+        d[k] = 70 + 120 * b; d[k + 1] = 50 + 60 * (1 - b); d[k + 2] = 160 + 70 * (1 - b); d[k + 3] = Math.min(255, m * 140);
+      }
+      nctx.putImageData(nimg, 0, 0);
+    }
+    /* meteors */
+    var mets = [], nextM = 0;
+    var mcv = document.createElement("canvas"), mctx = mcv.getContext("2d");
+    function spawn(t, burst) {
+      var n = burst ? (3 + (Math.random() * 4) | 0) : 1, ox = rnd(.1, .9) * W, oy = rnd(-.05, .25) * H, ang = rnd(.45, .75) * (Math.random() < .5 ? 1 : -1) + Math.PI / 2;
+      for (var i = 0; i < n; i++) mets.push({ x: ox + rnd(-80, 80) * dpr, y: oy + rnd(-40, 40) * dpr, vx: Math.cos(ang) * rnd(.55, .8) * dpr, vy: Math.sin(ang) * rnd(.55, .8) * dpr, t0: t + i * rnd(80, 260), d: rnd(900, 1500), len: rnd(90, 170) * dpr });
+    }
+    function meteors(t) {
+      if (t > nextM) { if (nextM) spawn(t, Math.random() < .3); nextM = t + rnd(1400, 3800); }
+      mets = mets.filter(function (m) { return t < m.t0 + m.d; });
+      mets.forEach(function (m) {
+        if (t < m.t0) return; var k = (t - m.t0) / m.d, dist = t - m.t0;
+        var hx = m.x + m.vx * dist, hy = m.y + m.vy * dist, sp = Math.hypot(m.vx, m.vy), tx = hx - m.vx / sp * m.len, ty = hy - m.vy / sp * m.len;
+        var fa = Math.sin(k * Math.PI), g = ctx.createLinearGradient(hx, hy, tx, ty);
+        g.addColorStop(0, "rgba(255,250,235," + (.95 * fa).toFixed(3) + ")"); g.addColorStop(.3, "rgba(200,210,255," + (.35 * fa).toFixed(3) + ")"); g.addColorStop(1, "rgba(200,210,255,0)");
+        ctx.strokeStyle = g; ctx.lineWidth = 1.6 * dpr; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+        var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 6 * dpr); hg.addColorStop(0, "rgba(255,255,245," + fa.toFixed(3) + ")"); hg.addColorStop(1, "rgba(255,255,245,0)");
+        ctx.fillStyle = hg; ctx.fillRect(hx - 6 * dpr, hy - 6 * dpr, 12 * dpr, 12 * dpr);
+      });
+    }
+    var frameN = 0;
+    function draw(t) {
+      if (!reduce && frameN++ % 2 === 0) nebula(t);
+      ctx.drawImage(bg, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(nb, 0, 0, W, H);
+      var sy = (window.scrollY || 0) * dpr;
+      drawLayer(layers[0], t, -sy * .08); drawLayer(layers[1], t, -sy * .22); drawLayer(layers[2], t, -sy * .5);
+      if (!reduce) {
+        if (mcv.width !== W || mcv.height !== H) { mcv.width = W; mcv.height = H; }
+        mctx.clearRect(0, 0, W, H); var keep = ctx; ctx = mctx; meteors(t); ctx = keep;
+        if (mets.length) {
+          mctx.globalCompositeOperation = "destination-out"; mctx.fillStyle = "#000";
+          var ex = document.querySelectorAll(".hero-title h1, .hero-title .eyebrow, .hero-info, .moonlabel");
+          for (var i = 0; i < ex.length; i++) { var r = ex[i].getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; mctx.fillRect((r.left - 12) * dpr, (r.top - 12) * dpr, (r.width + 24) * dpr, (r.height + 24) * dpr); }
+          var mb = document.querySelector(".moonbox");
+          if (mb) { var q = mb.getBoundingClientRect(); if (q.bottom > 0) { mctx.beginPath(); mctx.arc((q.left + q.width / 2) * dpr, (q.top + q.height / 2) * dpr, q.width * .4 * dpr, 0, 6.283); mctx.fill(); } }
+          mctx.globalCompositeOperation = "source-over";
+          ctx.drawImage(mcv, 0, 0);
+        }
+      }
+    }
+    function build() {
+      W = cv.width = Math.round(innerWidth * dpr); H = cv.height = Math.round(innerHeight * dpr); buildBg();
+      var n = W * H / (dpr * dpr);
+      layers = [mk(Math.round(n / 5200), .6), mk(Math.round(n / 10000), 1.1), mk(Math.round(n / 24000), 1.9)];
+      nebula(performance.now()); draw(performance.now());
+    }
+    function loop(t) { draw(t); if (!document.hidden) requestAnimationFrame(loop); }
+    var rt = null;
+    addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(build, 150); });
+    if (reduce) addEventListener("scroll", function () { draw(performance.now()); }, { passive: true });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && !reduce) requestAnimationFrame(loop); });
+    build();
+    if (!reduce) requestAnimationFrame(loop);
+  })();
+  /* ---------- the moon (rendered once, procedural) ---------- */
+  var moonPhase = null;
+  (function moon() {
+    var cv = $("moon");
+    if (!cv || !cv.getContext) return;
+    var S = cv.width, ctx = cv.getContext("2d"), img = ctx.createImageData(S, S), d = img.data;
+    var seed = 7;
+    function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    var P = new Uint8Array(512), perm = [];
+    for (var i = 0; i < 256; i++) perm[i] = i;
+    for (i = 255; i > 0; i--) { var j = Math.floor(rand() * (i + 1)), tmp = perm[i]; perm[i] = perm[j]; perm[j] = tmp; }
+    for (i = 0; i < 512; i++) P[i] = perm[i & 255];
+    function fade(t) { return t * t * (3 - 2 * t); }
+    function h(x, y, z) { return P[(P[(P[x & 255] + y) & 511] + z) & 511] / 255; }
+    function noise(x, y, z) {
+      var xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi, u = fade(xf), v = fade(yf), w = fade(zf);
+      function L(a, b, t) { return a + (b - a) * t; }
+      return L(L(L(h(xi, yi, zi), h(xi + 1, yi, zi), u), L(h(xi, yi + 1, zi), h(xi + 1, yi + 1, zi), u), v),
+               L(L(h(xi, yi, zi + 1), h(xi + 1, yi, zi + 1), u), L(h(xi, yi + 1, zi + 1), h(xi + 1, yi + 1, zi + 1), u), v), w);
+    }
+    function fbm(x, y, z, oct) { var s = 0, a = .5, f = 1, n = 0; for (var o = 0; o < oct; o++) { s += a * noise(x * f, y * f, z * f); n += a; a *= .5; f *= 2.03; } return s / n; }
+    var craters = [];
+    for (i = 0; i < 46; i++) {
+      var th = rand() * 6.283, ph = Math.acos(rand() * .96), r = .01 + Math.pow(rand(), 3) * .11;
+      craters.push({ x: Math.sin(ph) * Math.cos(th), y: Math.sin(ph) * Math.sin(th), z: Math.cos(ph), r: r, rays: r > .07 && rand() < .35 });
+    }
+    craters.push({ x: -.18, y: .62, z: Math.sqrt(1 - .18 * .18 - .62 * .62), r: .05, rays: true });
+    var L = [.16, -.12, .98], ln = Math.hypot(L[0], L[1], L[2]); L = [L[0] / ln, L[1] / ln, L[2] / ln];
+    var R = S / 2 - 2;
+    for (var py = 0; py < S; py++) {
+      for (var px = 0; px < S; px++) {
+        var x = (px - S / 2 + .5) / R, y = (py - S / 2 + .5) / R, r2 = x * x + y * y, k = (py * S + px) * 4;
+        if (r2 > 1.0) { d[k + 3] = 0; continue; }
+        var z = Math.sqrt(1 - r2);
+        var mare = fbm(x * 1.5 + 3.1, y * 1.5 - 1.7, z * 1.5 + .4, 4);
+        var mm = Math.min(1, Math.max(0, (mare - .47) / .1));
+        var alb = .84 - mm * .42 + (fbm(x * 7, y * 7, z * 7, 4) - .5) * .22 + (noise(x * 40, y * 40, z * 40) - .5) * .07 + (noise(x * 110, y * 110, z * 110) - .5) * .045;
+        var rel = 0;
+        for (var c = 0; c < craters.length; c++) {
+          var cr = craters[c], dx = x - cr.x, dy = y - cr.y, dz = z - cr.z, dd = Math.sqrt(dx * dx + dy * dy + dz * dz), t = dd / cr.r;
+          if (cr.rays && t < 9) alb += .07 * (1 - t / 9) * (.4 + .4 * noise(Math.atan2(dy, dx) * 6, cr.x * 9, 1.3));
+          if (t > 1.35) continue;
+          if (t < 1) { alb -= .05 * (1 - t * t); rel -= ((dx * L[0] + dy * L[1] + dz * L[2]) / (dd + 1e-6)) * .12 * t; }
+          else rel += .08 * (1 - Math.abs(t - 1.12) / .23) * Math.max(0, 1 - (t - 1) * 3);
+        }
+        var lam = x * L[0] + y * L[1] + z * L[2];
+        var term = Math.min(1, Math.max(0, (lam + .04) / .3));
+        var shade = term * (.5 + .5 * Math.max(0, lam)) + .025;
+        var v = Math.max(0, (alb + rel * term) * shade) * (.86 + .14 * z);
+        var edge = Math.min(1, (1 - Math.sqrt(r2)) * R);
+        d[k] = Math.min(255, v * 252); d[k + 1] = Math.min(255, v * 242); d[k + 2] = Math.min(255, v * 222); d[k + 3] = 255 * edge;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    var tex = document.createElement("canvas"); tex.width = S; tex.height = S; tex.getContext("2d").drawImage(cv, 0, 0);
+    var cur = 0, target = 0, anim = 0, reduceM = false;
+    var sil = new Image(); sil.onload = function () { paint(cur); }; sil.src = "data:image/png;base64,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";
+    try { reduceM = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    function paint(k) {
+      var c = S / 2, r = S / 2 - 1;
+      ctx.clearRect(0, 0, S, S);
+      ctx.fillStyle = "#05070f"; ctx.beginPath(); ctx.arc(c, c, r, 0, 2 * Math.PI); ctx.fill();
+      ctx.globalAlpha = .1; ctx.drawImage(tex, 0, 0); ctx.globalAlpha = 1;
+      if (k <= 0.001) { drawSil(); return; }
+      ctx.save(); ctx.beginPath();
+      if (k >= 0.999) ctx.arc(c, c, r, 0, 2 * Math.PI);
+      else {
+        var rx = Math.abs(1 - 2 * k) * r;
+        ctx.arc(c, c, r, -Math.PI / 2, Math.PI / 2, false);
+        if (k < .5) ctx.ellipse(c, c, rx, r, 0, Math.PI / 2, -Math.PI / 2, true);
+        else ctx.ellipse(c, c, rx, r, 0, Math.PI / 2, 3 * Math.PI / 2, false);
+        ctx.closePath();
+      }
+      ctx.clip();
+      ctx.filter = "none"; ctx.drawImage(tex, 0, 0); ctx.restore();
+      drawSil();
+    }
+    function drawSil() {
+      if (!sil.complete || !sil.naturalWidth) return;
+      var c = S / 2, r = S / 2 - 1, h = S * .25, w = h * sil.naturalWidth / sil.naturalHeight;
+      ctx.save(); ctx.beginPath(); ctx.arc(c, c, r, 0, 2 * Math.PI); ctx.clip();
+      ctx.globalAlpha = .82; ctx.shadowColor = "rgba(233,215,168,.28)"; ctx.shadowBlur = S * .012;
+      ctx.drawImage(sil, c - w * .5, c + r * .975 - h, w, h);
+      ctx.restore();
+    }
+    moonPhase = function (k) {
+      target = Math.max(0, Math.min(1, k));
+      if (reduceM) { cur = target; paint(cur); return; }
+      cancelAnimationFrame(anim);
+      var from = cur, t0 = performance.now();
+      (function step(t) {
+        var p = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - p, 3);
+        cur = from + (target - from) * e; paint(cur);
+        if (p < 1) anim = requestAnimationFrame(step);
+      })(t0);
+    };
+    paint(0);
+  })();
+
+  /* ---------- data shaping ---------- */
+  function groupSets() {
+    var by = {};
+    state.cards.forEach(function (c) {
+      var n = setName(c);
+      if (!by[n]) { var inf = setInfo(n); by[n] = { name: inf.name, key: inf.key, era: inf.era, when: inf.when, cards: [] }; }
+      by[n].cards.push(c);
+    });
+    var arr = Object.keys(by).map(function (k) { return by[k]; });
+    arr.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
+    arr.forEach(function (s) {
+      s.have = s.cards.filter(function (c) { return c.have; }).length;
+      var withCm = s.cards.filter(function (c) { return c.cm && /\/Products\/Singles\/[^/?]+\//.test(c.cm); })[0];
+      s.link = withCm ? withCm.cm.replace(/^(https:\/\/www\.cardmarket\.com\/de\/Pokemon\/Products\/Singles\/[^/?]+).*$/, "$1") : "";
+    });
+    return arr;
+  }
+  function eraOfSet(n) { var m = SETMAP[String(n).toLowerCase()]; return m ? m.era : "other"; }
+  function inSel(c) {
+    var s = state.set, n = setName(c);
+    if (s.indexOf("era:") === 0) return eraOfSet(n) === s.slice(4);
+    return n === s;
+  }
+  function selLabel() {
+    var s = state.set;
+    if (s.indexOf("era:") === 0) { var e = ERAMAP[s.slice(4)]; return "Ära " + (e ? e.label : s.slice(4)); }
+    return s;
+  }
+  /* Suche: Name (EN/DE), Set, Set-Kürzel, Nummer, Seltenheit, Artist; ohne Akzente */
+  var ERALBL = {}; ERAS.forEach(function (e) { ERALBL[e.k] = e.label; });
+  function norm(v) { return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ß/g, "ss").replace(/['’`´.]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  function numInfo(n) { var t = String(n || "").toLowerCase().replace(/[^a-z0-9]/g, ""); var d = (t.match(/\d+/g) || []).join(""); return { s: t, d: d ? String(Number(d)) : "" }; }
+  function hayOf(c) {
+    var sn = setName(c);
+    return { t: " " + norm([c.name, c.de, sn, CODES[sn] || "", c.rarity, c.artist, ERALBL[eraOfSet(sn)] || ""].join(" ")) + " ", n: numInfo(c.number), n2: numInfo(c.alt && c.alt.number), code: norm(CODES[sn] || "").replace(/ /g, "") };
+  }
+  function tokOk(h, t) {
+    var n2 = h.n2;
+    if (/^\d+$/.test(t)) return h.n.d === String(Number(t)) || (n2.d && n2.d === String(Number(t))) || h.t.indexOf(" " + t + " ") > -1;
+    if (t.length <= 3 ? h.t.indexOf(" " + t) > -1 : h.t.indexOf(t) > -1) return true;
+    if (/\d/.test(t)) return h.n.s === t || (h.code + h.n.d) === t || (n2.s && (n2.s === t || (h.code + n2.d) === t)) || (h.n.s.length > 0 && h.n.s.indexOf(t) === 0);
+    return false;
+  }
+  function qMatch(c) {
+    if (!state.q) return true;
+    var h = hayOf(c);
+    return state.q.split(" ").every(function (t) { return tokOk(h, t); });
+  }
+  var CODESET = {}; Object.keys(CODES).forEach(function (k) { CODESET[norm(CODES[k]).replace(/ /g, "")] = k; });
+  function qScore(c) {
+    var toks = state.q.split(" ");
+    var codeToks = toks.filter(function (t) { return CODESET[t]; });
+    var pen = 0;
+    if (codeToks.length) { var cc = norm(CODES[setName(c)] || "").replace(/ /g, ""); if (codeToks.indexOf(cc) < 0) pen = 3; }
+    var words = toks.filter(function (t) { return !/\d/.test(t) && !CODESET[t]; }).join(" ");
+    if (!words) return 1 + pen;
+    var nm = norm(c.name), de = norm(c.de);
+    if (nm === words || de === words) return 0 + pen;
+    if (nm.indexOf(words) === 0 || de.indexOf(words) === 0) return 1 + pen;
+    return 2 + pen;
+  }
+  var ERAIDX = {}; ERAS.forEach(function (e, i) { ERAIDX[e.k] = i; });
+  function relCmp(a, b) {
+    var d = qScore(a) - qScore(b); if (d) return d;
+    var ia = setInfo(setName(a)), ib = setInfo(setName(b));
+    d = (ERAIDX[ia.era] || 0) - (ERAIDX[ib.era] || 0); if (d) return d;
+    if (ia.key !== ib.key) return ia.key < ib.key ? -1 : 1;
+    return numCmp(a, b);
+  }
+  function matches(c) {
+    if (state.show === "fehlt" && c.have) return false;
+    if (state.show === "hab" && !c.have) return false;
+    if (state.set !== "alle" && !inSel(c)) return false;
+    if (state.art === "art" && !c.art) return false;
+    if (state.art === "normal" && c.art) return false;
+    if (state.price === "none") { if (hasPrice(c)) return false; }
+    else if (state.price) {
+      if (!hasPrice(c)) return false;
+      var r = state.price.split("-"), lo = r[0] === "" ? null : Number(r[0]), hi = r[1] === "" ? null : Number(r[1]);
+      if (lo != null && lo > 0 && c.price <= lo) return false;
+      if (hi != null && c.price > hi) return false;
+    }
+    return qMatch(c);
+  }
+  /* Zustand und Sprache, für die der gespeicherte Preis gilt */
+  var COND_LIST = {"EX":["absol-xy-black-star-promos-xy178","all-night-party-breakpoint-96","alolan-marowak-team-up-64","altaria-crown-zenith-gg19","ampharos-steam-siege-40","arbok-temporal-forces-176","arcanine-breakpoint-11","arceus-arceus-ar1","arceus-arceus-ar5","arceus-arceus-ar7","arceus-dialga-palkia-gx-cosmic-eclipse-221","arceus-v-brilliant-stars-166","arceus-xy-black-star-promos-xy116","aurorus-forbidden-light-28","baltoy-great-encounters-60","bellossom-aquapolis-5","blaziken-v-silver-tempest-tg14","blissey-lost-thunder-153","brocks-onix-gym-heroes-21","charizard-ex-power-keepers-6","charizard-vivid-voltage-25","charmander-expedition-98","clefable-ex-unseen-forces-36","clefable-expedition-41","clefable-plasma-storm-98","clefairy-furious-fists-69","clefairy-perfect-order-094","cleffa-obsidian-flames-202","cleffa-skyridge-48","cleffa-sv-black-star-promos-037","cleffa-wizards-black-star-promos-31","cobalion-black-bolt-144","cradily-delta-ex-holon-phantoms-2","cramorant-s-p-promos-jp-226","cresselia-majestic-dawn-2","cresselia-shrouded-fable-071","cresselia-swsh-black-star-promos-swsh114","crobat-mysterious-treasures-23","crobat-neo-revelation-4","dark-crobat-ex-team-rocket-returns-3","dark-crobat-neo-destiny-2","dark-dragonair-ex-team-rocket-returns-32","dark-dragonite-ex-team-rocket-returns-15","dark-houndoom-ex-team-rocket-returns-37","dark-muk-ex-team-rocket-returns-16","dark-sylveon-v-swsh-black-star-promos-swsh134","dark-ursaring-neo-destiny-21","darkness-energy-heartgold-soulsilver-121","darkrai-ex-breakpoint-74","darkrai-great-encounters-4","darkrai-gx-burning-shadows-88","darkrai-gx-burning-shadows-88a","darkrai-vstar-crown-zenith-gg50","darkrai-xy-black-star-promos-xy114","deoxys-ex-deoxys-16","deoxys-vmax-crown-zenith-gg45","drowzee-ex-firered-leafgreen-32","dusclops-ex-power-keepers-14","duskull-stormfront-sh2","eevee-ex-unseen-forces-55","electrode-aquapolis-8","entei-neo-revelation-17","escavalier-black-bolt-138","espathra-paradox-rift-197","friends-in-sinnoh-crown-zenith-149","froslass-twilight-masquerade-174","galarian-moltres-v-chilling-reign-177","gastly-diamond-pearl-82","gastly-temporal-forces-177","gengar-arceus-17","gengar-crimson-invasion-38","gengar-diamond-pearl-27","gengar-ex-30th-celebration-154","gengar-mimikyu-gx-team-up-53","gengar-swsh-black-star-promos-swsh052","gengar-swsh-black-star-promos-swsh241","gengar-vmax-fusion-strike-271","giratina-platinum-10","golbat-plasma-storm-54","gothita-white-flare-124","grovyle-ex-emerald-28","haunter-mep-black-star-promos-027","haunter-skyridge-63","hitmonchan-hgss-black-star-promos-hgss24","hitmonlee-call-of-legends-58","hitmonlee-hgss-black-star-promos-hgss25","ho-oh-ex-unseen-forces-27","hoothoot-hgss-black-star-promos-hgss05","houndoom-neo-revelation-8","houndoom-undaunted-82","houndour-neo-discovery-24","inteleon-vmax-fusion-strike-266","iron-crown-ex-prismatic-evolutions-158","iron-crown-ex-temporal-forces-206","iron-leaves-ex-temporal-forces-203","jigglypuff-ex-hidden-legends-63","jirachi-ex-30th-celebration-155","jirachi-ex-plasma-blast-98","jirachi-legends-awakened-31","jirachi-nintendo-black-star-promos-21","jirachi-xy-black-star-promos-xy112","keldeo-crown-zenith-gg07","kingdra-ex-sv-black-star-promos-svp131","kricketune-crown-zenith-gg02","latias-delta-ex-delta-species-8","ledian-skyridge-15","leon-vivid-voltage-182","light-jolteon-neo-destiny-48","light-ledian-neo-destiny-24","light-ninetales-neo-destiny-50","litwick-white-flare-101","lunala-gx-sm-black-star-promos-sm103","lunatone-ex-legend-maker-20","lunatone-mep-black-star-promos-004","luxio-arceus-43","machamp-diamond-pearl-31","magikarp-ex-firered-leafgreen-67","magnezone-crown-zenith-gg18","manectric-crystal-guardians-8","marshadow-machamp-gx-unbroken-bonds-199","meloetta-boundaries-crossed-77","meloetta-ex-legendary-treasures-rc11","meloetta-xy-black-star-promos-xy120","mewtwo-lv-65-pokemon-rumble-9","mewtwo-v-swsh-black-star-promos-swsh223","milotic-supreme-victors-sh7","minior-paradox-rift-201","miraidon-sv-black-star-promos-148","miraidon-sv-black-star-promos-svp013","mismagius-paldea-evolved-212","moonlight-stadium-great-encounters-100","muk-alolan-muk-gx-unbroken-bonds-61","munna-black-bolt-116","murkrow-mysterious-treasures-90","musharna-next-destinies-59","ninetales-delta-ex-dragon-frontiers-8","noctowl-hgss-black-star-promos-hgss06","oddish-aquapolis-97","origin-forme-dialga-v-astral-radiance-177","palkia-great-encounters-26","paradise-resort-sv-black-star-promos-224","persian-shrouded-fable-078","phanpy-pop-series-2-15","pikachu-ex-holon-phantoms-78","pikachu-unified-minds-56","piplup-breakthrough-36","pok-mon-tower-wizards-black-star-promos-42","poliwrath-skyridge-26","radiant-jirachi-silver-tempest-120","rapidash-triumphant-8","regirock-legends-awakened-38","sabrinas-gengar-gym-challenge-29","sandshrew-skyridge-92","scizor-undaunted-7","shadow-rider-calyrex-vmax-astral-radiance-tg18","shadow-rider-calyrex-vmax-chilling-reign-205","shining-jirachi-shining-legends-42","simisage-black-bolt-090","slowking-dark-explorers-49","snorlax-wizards-black-star-promos-49","solgaleo-lunala-gx-cosmic-eclipse-216","solgaleo-lunala-gx-cosmic-eclipse-254","solrock-crown-zenith-gg15","space-center-ex-deoxys-91","suicune-v-crown-zenith-gg38","sylveon-forbidden-light-87","sylveon-gx-guardians-rising-92a","tauros-crystal-guardians-12","team-aqua-s-grimer-double-crisis-7","team-magmas-mightyena-ex-team-magma-vs-team-aqua-37","team-rockets-moltres-ex-destined-rivals-229","team-rockets-murkrow-destined-rivals-200","togepi-cleffa-igglybuff-gx-cosmic-eclipse-143","umbreon-aquapolis-41","umbreon-bw-black-star-promos-bw93","umbreon-dark-explorers-61","umbreon-darkrai-gx-sm-black-star-promos-sm241","umbreon-darkrai-gx-unified-minds-125","umbreon-ex-mep-black-star-promos-110","umbreon-neo-discovery-13","umbreon-skyridge-32","umbreon-undaunted-86","umbreon-v-evolving-skies-189","umbreon-vmax-evolving-skies-215","umbreon-xy-black-star-promos-xy96","ursaring-ex-unseen-forces-18","vaporeon-ex-sandstorm-25","vaporeon-majestic-dawn-34","venomoth-gx-unbroken-bonds-12","victini-guardians-rising-10","victini-legendary-treasures-23","volbeat-ex-emerald-42","yveltal-gx-forbidden-light-79","zorua-shrouded-fable-075","zorua-white-flare-142","zubat-skyridge-118"],"NM":["absol-team-up-88","academy-at-night-shrouded-fable-054","accelgor-dark-explorers-11","accelgor-darkness-ablaze-10","aegislash-battle-styles-107","aegislash-unified-minds-95","alakazam-twilight-masquerade-082","alolan-exeggutor-team-up-115","alolan-rattata-sun-moon-76","alolan-vulpix-v-silver-tempest-033","altar-of-the-moone-guardians-rising-117","altaria-silver-tempest-143","arceus-v-swsh-black-star-promos-swsh306","articuno-silver-tempest-036","audino-dragons-exalted-108","banette-secret-wonders-23","banette-vivid-voltage-68","beartic-obsidian-flames-054","beheeyem-breakthrough-74","beheeyem-temporal-forces-074","beldum-ex-hidden-legends-29","bellibolt-obsidian-flames-078","bellossom-ancient-origins-4","blanche-swsh-black-star-promos-swsh227","blitzle-paradox-rift-062","bloodmoon-ursaluna-ex-sv-black-star-promos-177","bloodmoon-ursaluna-prismatic-evolutions-054","boss-s-orders-brilliant-stars-132","boss-s-orders-ghetsis-mega-evolution-114","boss-s-orders-paldea-evolved-172","bounsweet-unified-minds-17","brambleghast-paldea-evolved-024","bunnelby-fusion-strike-214","cacnea-great-encounters-62","cacturne-breakthrough-88","cacturne-platinum-42","cascoon-lost-thunder-27","castform-legends-awakened-48","caterpie-rebel-clash-1","celebi-shining-fates-3","celebi-triumphant-3","ceruledge-paldean-fates-040","chandelure-30th-celebration-075","chandelure-next-destinies-20","chandelure-twilight-masquerade-038","chandelure-unified-minds-30","charmeleon-burning-shadows-19","chatot-g-supreme-victors-54","cherrim-arceus-15","chikorita-heartgold-soulsilver-59","chinchou-silver-tempest-051","clefable-ascended-heroes-075","clefable-breakpoint-82","clefable-guardians-rising-89","clefable-hidden-fates-40","clefable-rebel-clash-75","clefairy-brilliant-stars-053","clefairy-cosmic-eclipse-144","clefairy-generations-50","clefairy-hidden-fates-39","clemonts-quick-wit-surging-sparks-167","corvisquire-paldea-evolved-165","cresselia-breakthrough-70","cresselia-great-encounters-2","cresselia-lost-origin-074","cresselia-ultra-prism-59","cresselia-unified-minds-87","croagunk-silver-tempest-109","crobat-chaos-rising-093","crobat-silver-tempest-105","crobat-v-swsh-black-star-promos-swsh110","cubone-151-104","cyruss-initiative-supreme-victors-137","darkrai-burning-shadows-87","darkrai-darkness-ablaze-105","darkrai-fusion-strike-167","delibird-boundaries-crossed-38","deoxys-attack-forme-legends-awakened-24","deoxys-celestial-storm-68","deoxys-fusion-strike-120","deoxys-v-swsh-black-star-promos-swsh266","dewgong-phantasmal-flames-097","dewgong-supreme-victors-24","dialga-great-encounters-16","diancie-vivid-voltage-79","dimension-valley-phantom-forces-93","dragonair-151-148","drifblim-astral-radiance-064","drowzee-silver-tempest-060","duosion-legendary-treasures-75","duraludon-phantasmal-flames-074","dusclops-stormfront-35","duskull-cosmic-eclipse-83","duskull-secret-wonders-86","duskull-stormfront-60","dustox-ascended-heroes-220","dustox-platinum-25","eevee-call-of-legends-56","eevee-sun-moon-101","eevee-vivid-voltage-130","electivire-secret-wonders-25","electrode-g-rising-rivals-39","elgyem-breakthrough-73","elgyem-plasma-storm-69","elgyem-silver-tempest-079","entei-secret-wonders-4","exeggcute-151-102","falinks-lost-origin-110","festival-grounds-prismatic-evolutions-108","fezandipiti-ex-shrouded-fable-038","firebreather-phantasmal-flames-119","flaaffy-call-of-legends-43","flaaffy-ex-unseen-forces-56","flab-b-forbidden-light-84","flabebe-scarlet-violet-091","flittle-stellar-crown-068","galarian-cursola-rebel-clash-79","galarian-weezing-rebel-clash-113","galarian-weezing-shining-fates-42","gallade-astral-radiance-062","garganacl-mega-evolution-147","gastly-ascended-heroes-123","gastly-expedition-109","gastly-triumphant-63","gastly-unbroken-bonds-68","gengar-ex-30th-celebration-090","gengar-ex-temporal-forces-104","gengar-paldean-fates-057","geodude-151-074","gigalith-sun-moon-71","glameow-breakpoint-93","glastrier-lost-origin-051","gligar-legends-awakened-94","gliscor-undaunted-4","gogoat-crimson-invasion-11","golbat-fossil-34","golett-darkness-ablaze-76","golisopod-gx-burning-shadows-17","golurk-cosmic-eclipse-90","gothita-darkness-ablaze-73","gothitelle-white-flare-043","gothorita-dragons-exalted-56","gothorita-white-flare-042","gourgeist-phantom-forces-45","greninja-ex-sv-black-star-promos-054","greninja-v-fusion-strike-073","grimmsnarl-brilliant-stars-094","grumpig-obsidian-flames-091","hariyama-ex-emerald-31","hawlucha-twilight-masquerade-107","heatmor-dark-explorers-19","heatran-arceus-3","hippowdon-majestic-dawn-21","hisuian-lilligant-silver-tempest-010","hisuian-zoroark-lost-origin-076","hisuian-zoroark-v-lost-origin-146","hitmonchan-undaunted-51","hitmonlee-undaunted-52","honchkrow-guardians-rising-79","honchkrow-mysterious-treasures-10","honchkrow-paldea-evolved-132","honchkrow-silver-tempest-107","honchkrow-unified-minds-130","hoothoot-breakthrough-119","hoothoot-heartgold-soulsilver-66","houndour-neo-destiny-43","houndour-undaunted-53","houndstone-mega-evolution-066","houndstone-sv-black-star-promos-042","igglybuff-cosmic-eclipse-168","illumise-ex-emerald-32","illumise-ex-sandstorm-38","infernape-twilight-masquerade-033","inkay-forbidden-light-50","inkay-xy-74","iron-moth-paradox-rift-187","iron-treads-ex-scarlet-violet-248","iron-valiant-ex-paradox-rift-089","jellicent-next-destinies-35","jigglypuff-phantasmal-flames-076","jirachi-ex-30th-celebration-102","jirachi-gx-unified-minds-79","jirachi-paradox-rift-126","jirachi-stellar-crown-098","jirachi-team-up-99","jynx-hidden-fates-30","jynx-twilight-masquerade-046","kabutops-arceus-4","kabutops-team-up-78","kingambit-ascended-heroes-148","kingambit-sv-black-star-promos-130","kirlia-platinum-51","krokorok-black-bolt-058","krookodile-dark-explorers-66","krookodile-scarlet-violet-117","lampent-plasma-storm-22","larvitar-journey-together-080","ledian-chilling-reign-5","ledian-stellar-crown-144","liepard-brilliant-stars-091","liepard-shining-legends-49","light-toxtricity-swsh-black-star-promos-swsh137","lillie-s-clefairy-ex-ascended-heroes-076","litwick-unified-minds-28","lokix-paradox-rift-122","lopunny-supreme-victors-63","ludicolo-platinum-34","lunala-celestial-storm-70","lunala-guardians-rising-61","lunatone-ascended-heroes-105","lunatone-celestial-storm-61","lunatone-darkness-ablaze-72","lunatone-plasma-storm-73","lunatone-pokemon-go-034","lunatone-supreme-victors-32","lunatone-triumphant-25","luxio-rebel-clash-61","luxray-fusion-strike-093","lycanroc-30th-celebration-138","lycanroc-burning-shadows-75","lycanroc-cosmic-eclipse-124","lycanroc-gx-team-up-82","lycanroc-obsidian-flames-117","lycanroc-vivid-voltage-95","machoke-151-067","machop-champion-s-path-24","magby-ex-team-rocket-returns-24","magmar-brilliant-stars-019","magmar-paldean-fates-009","magnemite-breakthrough-51","magnetic-storm-ex-hidden-legends-91","makuhita-paldea-evolved-112","malamar-burning-shadows-90","malamar-obsidian-flames-138","malamar-v-rebel-clash-121","mamoswine-phantasmal-flames-025","mandibuzz-white-flare-064","manectric-arceus-22","marnie-s-pride-swsh-black-star-promos-swsh120","marowak-stellar-crown-073","marshadow-sm-black-star-promos-sm93","masquerain-mysterious-treasures-55","medicham-ex-power-keepers-34","mega-clefable-ex-perfect-order-031","meloetta-bw-black-star-promos-bw68","meowscarada-journey-together-018","meowstic-battle-styles-61","meowth-delta-ex-holon-phantoms-71","meowth-shrouded-fable-048","mesprit-astral-radiance-066","mesprit-forbidden-light-42","metang-temporal-forces-114","mewtwo-stellar-crown-059","mienshao-stellar-crown-084","mightyena-ascended-heroes-243","mightyena-vivid-voltage-104","minior-celestial-storm-83","minior-guardians-rising-77","misdreavus-breakthrough-65","mismagius-crimson-invasion-40","mismagius-legendary-treasures-58","mismagius-paldea-evolved-088","mismagius-platinum-55","moltres-pokemon-go-012","moltres-supreme-victors-36","moon-sun-badge-evolving-skies-151","morty-s-conviction-temporal-forces-201","mothim-arceus-6","mt-moon-ex-firered-leafgreen-94","murkrow-battle-styles-93","murkrow-neo-revelation-46","murkrow-silver-tempest-106","murkrow-unified-minds-129","nickit-shining-fates-47","nickit-sword-shield-125","nighttime-mine-ascended-heroes-197","ninetales-platinum-36","ninetales-surging-sparks-017","noctowl-skyridge-40","noctowl-swsh-black-star-promos-swsh027","noibat-unified-minds-158","oddish-lost-origin-001","oddish-unbroken-bonds-6","old-cemetery-chilling-reign-147","olympia-generations-66","omastar-arceus-23","pangoro-crown-zenith-080","pangoro-guardians-rising-82","pelipper-celestial-storm-112","peonia-chilling-reign-149","persian-generations-54","phantump-cosmic-eclipse-93","phantump-guardians-rising-6","piloswine-phantasmal-flames-024","piloswine-triumphant-48","pineco-scarlet-violet-001","politoed-lost-origin-032","poochyena-ascended-heroes-128","poochyena-kalos-starter-set-16","poochyena-temporal-forces-105","porygon2-chilling-reign-117","porygon2-lost-origin-141","porygon2-unbroken-bonds-156","pumpkaboo-paradox-rift-077","purrloin-paradox-rift-114","purrloin-shining-legends-48","rabsca-paldea-evolved-215","raichu-151-026","raichu-cosmic-eclipse-67","raichu-paldean-fates-019","raikou-secret-wonders-16","rellor-temporal-forces-023","reshiram-v-silver-tempest-024","riolu-scarlet-violet-112","rowlet-cosmic-eclipse-18","rowlet-swsh-black-star-promos-swsh220","salandit-crown-zenith-027","sandile-vivid-voltage-107","scraggy-next-destinies-73","sentret-flashfire-81","shedinja-supreme-victors-44","shinx-crown-zenith-040","shuppet-ascended-heroes-090","shuppet-journey-together-059","shuppet-lost-origin-072","sidney-fusion-strike-241","simisage-fusion-strike-008","skarmory-ex-dragon-21","skitty-ex-sandstorm-79","skuntank-g-platinum-94","slaking-unified-minds-170","slowpoke-ex-delta-species-83","sneasel-paldea-evolved-133","snover-rebel-clash-12","sophocles-burning-shadows-123","spark-pokemon-go-070","spectrier-ascended-heroes-098","spoink-obsidian-flames-090","stantler-secret-wonders-113","steenee-darkness-ablaze-15","steenee-unified-minds-18","stufful-fusion-strike-150","stunfisk-silver-tempest-055","swalot-arceus-9","swoobat-black-white-51","tadbulb-obsidian-flames-076","talonflame-guardians-rising-111","team-magmas-claydol-ex-team-magma-vs-team-aqua-33","team-rockets-evil-deeds-neo-destiny-103","teddiursa-astral-radiance-122","thievul-astral-radiance-104","thievul-paradox-rift-120","tinkatink-paldea-evolved-102","toxel-sv-black-star-promos-119","toxicroak-arceus-11","trapinch-shining-fates-40","trevenant-guardians-rising-7","trevenant-twilight-masquerade-013","trubbish-breakpoint-56","tsareena-chilling-reign-15","type-null-unified-minds-183","tyranitar-stormfront-30","tyranitar-unleashed-26","ultra-space-forbidden-light-115","umbreon-obsidian-flames-130","umbreon-prismatic-evolutions-059","ursaring-evolving-skies-127","venomoth-151-049","venomoth-unbroken-bonds-11","victini-cosmic-eclipse-30","victini-v-swsh-black-star-promos-swsh104","waitress-ascended-heroes-215","weavile-g-platinum-17","weavile-gx-unified-minds-132","weavile-next-destinies-70","wondrous-labyrinth-team-up-158","woobat-dark-explorers-50","wooloo-fusion-strike-221","wooper-delta-ex-dragon-frontiers-71","xatu-lost-thunder-88","xerneas-mega-evolution-064","yamask-dark-explorers-51","zekrom-legendary-treasures-51","zoroark-dark-explorers-71","zorua-breakthrough-89","zorua-evolving-skies-102","zorua-shining-legends-52","zubat-ex-team-rocket-returns-82","zygarde-fates-collide-52","zygarde-unified-minds-124"]};
+  var COND = {}; COND_LIST.EX.forEach(function (id) { COND[id] = "EX"; }); COND_LIST.NM.forEach(function (id) { COND[id] = "NM"; });
+  function condOf(c) { return c.priceCond || COND[c.id] || ""; }
+  function langOf(c) { var n = String(c.priceNote || ""); return /Englisch/.test(n) ? "EN" : /nicht DE/.test(n) ? "XX" : "DE"; }
+  function condTxt(c) { var k = condOf(c); if (!k || !hasPrice(c)) return ""; var l = langOf(c); return k + "+ · " + (l === "DE" ? "DE" : l === "EN" ? "EN" : "andere Sprache"); }
+  function cmUrl(c) {
+    if (c.cm && /^https:\/\/(www\.)?cardmarket\.com\//.test(c.cm)) {
+      if (c.cmExact === false) return c.cm;
+      var jp = /\(JP\)/.test(c.set || ""), l = langOf(c);
+      var qs = [];
+      if (jp) qs.push("language=7"); else if (l === "DE") qs.push("language=3"); else if (l === "EN") qs.push("language=1");
+      qs.push("minCondition=" + (condOf(c) === "EX" ? 3 : 2));
+      return c.cm + (c.cm.indexOf("?") > -1 ? "&" : "?") + qs.join("&");
+    }
+    return "https://www.cardmarket.com/de/Pokemon/Products/Search?searchString=" + encodeURIComponent(c.name);
+  }
+  function altCm(c) { return cmUrl({ cm: c.alt.cm, set: c.set, name: c.name, priceCond: "EX", price: c.alt.price, priceNote: c.alt.lang === "E" ? "Englisch" : "" }); }
+
+  /* Card images: tcgdex.net by set and number, a few cards they lack come from pokemontcg.io. A card.img field overrides both. */
+  var TCG = {"30th Celebration":"me/30th","Aquapolis":"ecard/ecard2","Arceus":"pl/pl4","Ascended Heroes":"me/me02.5","Astral Radiance":"swsh/swsh10","Base Set":"base/base1","Black Bolt":"sv/sv10.5b","Brilliant Stars":"swsh/swsh9","Celestial Storm":"sm/sm7","Chaos Rising":"me/me04","Chilling Reign":"swsh/swsh6","Cosmic Eclipse":"sm/sm12","Crown Zenith":"swsh/swsh12.5","Crystal Guardians":"ex/ex14","Dark Explorers":"bw/bw5","Destined Rivals":"sv/sv10","MEP Black Star Promos":"me/mep","Journey Together":"sv/sv09","Diamond & Pearl":"dp/dp1","EX Delta Species":"ex/ex11","EX Deoxys":"ex/ex8","EX Dragon":"ex/ex3","EX Dragon Frontiers":"ex/ex15","EX Emerald":"ex/ex9","EX FireRed & LeafGreen":"ex/ex6","EX Hidden Legends":"ex/ex5","EX Holon Phantoms":"ex/ex13","EX Legend Maker":"ex/ex12","EX Power Keepers":"ex/ex16","EX Sandstorm":"ex/ex2","EX Team Magma vs Team Aqua":"ex/ex4","EX Team Rocket Returns":"ex/ex7","EX Unseen Forces":"ex/ex10","EX Ruby & Sapphire":"ex/ex1","Evolving Skies":"swsh/swsh7","Expedition Base Set":"ecard/ecard1","Forbidden Light":"sm/sm6","Fossil":"base/base3","Fusion Strike":"swsh/swsh8","Great Encounters":"dp/dp4","Guardians Rising":"sm/sm2","Gym Heroes":"gym/gym1","Gym Challenge":"gym/gym2","Base Set 2":"base/base4","Neo Genesis":"neo/neo1","Legendary Collection":"lc/lc","Jungle":"base/base2","Legends Awakened":"dp/dp6","Lost Origin":"swsh/swsh11","Majestic Dawn":"dp/dp5","Mega Evolution":"me/me01","Mysterious Treasures":"dp/dp2","Neo Destiny":"neo/neo4","Neo Discovery":"neo/neo2","Neo Revelation":"neo/neo3","Obsidian Flames":"sv/sv03","151":"sv/sv03.5","POP Series 2":"pop/pop2","Paldea Evolved":"sv/sv02","Paldean Fates":"sv/sv04.5","Paradox Rift":"sv/sv04","Perfect Order":"me/me03","Phantasmal Flames":"me/me02","Pitch Black":"me/me05","Platinum":"pl/pl1","Prismatic Evolutions":"sv/sv08.5","Rising Rivals":"pl/pl2","Roaring Skies":"xy/xy6","SM Black Star Promos":"sm/smp","XY Black Star Promos":"xy/xyp","HGSS Black Star Promos":"hgss/hgssp","Pokémon Rumble":"pl/ru1","BW Black Star Promos":"bw/bwp","Nintendo Black Star Promos":"pop/np","SWSH Black Star Promos":"swsh/swshp","Scarlet & Violet":"sv/sv01","Secret Wonders":"dp/dp3","Shrouded Fable":"sv/sv06.5","Silver Tempest":"swsh/swsh12","Skyridge":"ecard/ecard3","Steam Siege":"xy/xy11","Stellar Crown":"sv/sv07","Stormfront":"dp/dp7","Supreme Victors":"pl/pl3","Team Rocket":"base/base5","Twilight Masquerade":"sv/sv06","Temporal Forces":"sv/sv05","White Flare":"sv/sv10.5w","Wizards Black Star Promos":"base/basep","SV Black Star Promos":"sv/svp","HeartGold & SoulSilver":"hgss/hgss1","Unleashed":"hgss/hgss2","Undaunted":"hgss/hgss3","Triumphant":"hgss/hgss4","Call of Legends":"col/col1"};
+  var IMG_ALT = {"Crown Zenith|GG07":"swsh12pt5gg/GG07","Crown Zenith|GG11":"swsh12pt5gg/GG11","Crown Zenith|GG15":"swsh12pt5gg/GG15","Crown Zenith|GG18":"swsh12pt5gg/GG18","Crown Zenith|GG38":"swsh12pt5gg/GG38","Crown Zenith|GG45":"swsh12pt5gg/GG45","Crown Zenith|GG46":"swsh12pt5gg/GG46","Crown Zenith|GG47":"swsh12pt5gg/GG47","Crown Zenith|GG50":"swsh12pt5gg/GG50","Astral Radiance|TG18":"swsh10tg/TG18","SM Black Star Promos|SM241":"smp/SM241","SV Black Star Promos|SVP211":"svp/211","SWSH Black Star Promos|SWSH306":"swshp/SWSH306","Skyridge|H1":"ecard3/H1"};
+  function imgUrl(c) {
+    return c.img && /^(https:\/\/|\/_blob\/|i_|data:image\/)/.test(c.img) ? c.img : "";
+  }
+  function openZoom(src, alt) {
+    var z = $("zoom"); if (!z) return;
+    var zi = $("zoomImg"); zi.src = src; zi.alt = alt || "";
+    z.hidden = false; requestAnimationFrame(function () { z.classList.add("on"); });
+    document.documentElement.style.overflow = "hidden";
+    $("zoomClose").focus();
+  }
+  function closeZoom() {
+    var z = $("zoom"); if (!z || z.hidden) return;
+    z.classList.remove("on"); document.documentElement.style.overflow = "";
+    setTimeout(function () { z.hidden = true; }, 180);
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeZoom(); });
+  (function keyboardAway() {
+    var q = $("q");
+    function hide() { if (document.activeElement === q) q.blur(); }
+    q.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); hide(); } });
+    document.addEventListener("touchstart", function (e) { if (e.target !== q && !(e.target.closest && e.target.closest(".search"))) hide(); }, { passive: true });
+    var y0 = null;
+    document.addEventListener("touchmove", function () { hide(); }, { passive: true });
+  })();
+  (function mobileUi() {
+    var tb = document.querySelector(".toolbar"), fb = $("filtBtn");
+    fb.addEventListener("click", function () { var o = !tb.classList.contains("open"); tb.classList.toggle("open", o); fb.setAttribute("aria-expanded", String(o)); });
+    $("tbTop").addEventListener("click", function () { toResults(); $("q").focus(); });
+    $("tbSets").addEventListener("click", function () { var ix = $("index"); ix.open = true; ix.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    $("tbMiss").addEventListener("click", function () { var s = $("show"); s.value = s.value === "fehlt" ? "alle" : "fehlt"; s.dispatchEvent(new Event("change")); });
+    $("tbAdd").addEventListener("click", function () { $("openAdd").click(); setTimeout(function () { var f = $("addForm"); if (!f.hidden) f.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50); });
+    $("tbImg").addEventListener("click", function () { $("imgImp").click(); });
+    function sync() { $("tbMiss").setAttribute("aria-pressed", String($("show").value === "fehlt")); $("tbImg").hidden = $("imgImp").hidden; $("tbAdd").hidden = $("openAdd").hidden || $("openAdd").disabled; }
+    $("show").addEventListener("change", sync); setInterval(sync, 1500); sync();
+  })();
+  $("zoom").addEventListener("click", function (e) { if (e.target.id !== "zoomImg") closeZoom(); });
+  (function () {
+    var taps = 0, tt = null, mb = document.querySelector(".moonbox");
+    if (!mb) return;
+    mb.addEventListener("click", function () {
+      taps++; clearTimeout(tt); tt = setTimeout(function () { taps = 0; }, 700);
+      if (taps < 3) return; taps = 0;
+      var mo = state.cards.filter(function (c) { return setName(c) === "Evolving Skies" && String(c.number) === "215"; })[0];
+      var u = mo && imgUrl(mo); if (u) openZoom(u, "Moonbreon");
+    });
+  })();
+  function imgKey(c) { return setName(c) + "|" + String(c.number || "").trim().replace(/^#/, ""); }
+
+  /* ---------- render: summary ---------- */
+  function renderRing() {
+    var total = state.cards.length, have = state.cards.filter(function (c) { return c.have; }).length;
+    var f = total ? have / total : 0, C = 867.08;
+    $("ringVal").setAttribute("stroke-dashoffset", String(C * (1 - f)));
+    var ang = f * 2 * Math.PI;
+    $("ringMoon").setAttribute("cx", String(150 + 138 * Math.cos(ang)));
+    $("ringMoon").setAttribute("cy", String(150 + 138 * Math.sin(ang)));
+    $("cnt").textContent = have + " / " + total;
+    if (moonPhase) moonPhase(f);
+    $("logPhase").textContent = !total ? "–" : f < .03 ? "Neumond" : f < .47 ? "Zunehmende Sichel" : f < .53 ? "Erstes Viertel" : f < .97 ? "Zunehmender Mond" : f < 1 ? "Fast Vollmond" : "Vollmond";
+    var miss = state.cards.filter(function (c) { return !c.have && hasPrice(c); });
+    $("logHave").textContent = fmt(miss.reduce(function (a, c) { return a + c.price; }, 0));
+    var nop = state.cards.filter(function (c) { return !c.have && !hasPrice(c); }).length;
+    $("logHave").title = nop ? nop + " fehlende Karten ohne Preis nicht mitgerechnet" : "";
+    $("logOpen").textContent = String(total - have);
+    var bySet = {}; state.cards.forEach(function (c) { var n = setName(c); bySet[n] = bySet[n] || [0, 0]; bySet[n][1]++; if (c.have) bySet[n][0]++; });
+    var hv = state.cards.filter(function (c) { return c.have; });
+    var last = hv.slice().sort(function (a, b) { return ((b.haveAt || 0) - (a.haveAt || 0)) || ((b.order || 0) - (a.order || 0)); })[0];
+    var lb = $("latest");
+    if (!last) lb.hidden = true;
+    else {
+      lb.hidden = false;
+      var li = $("latestImg"), iu = imgUrl(last);
+      li.hidden = !iu; if (iu && li.getAttribute("src") !== iu) li.src = iu; li.alt = last.name;
+      li.onclick = iu ? function () { openZoom(iu, last.name); } : null;
+      $("latestName").textContent = last.name;
+      $("latestSet").textContent = setName(last) + (last.number ? " · #" + last.number : "");
+      $("latestPrice").textContent = hasPrice(last) ? fmt(last.price) : "";
+    }
+    var sk = Object.keys(bySet); $("logSets").textContent = sk.filter(function (k) { return bySet[k][0] === bySet[k][1]; }).length + " von " + sk.length;
+    $("pct").textContent = total ? "Karten im Binder · " + Math.round(f * 100) + " %" : "Karten im Binder";
+    var priced = state.cards.filter(hasPrice);
+    var open = state.cards.filter(function (c) { return !c.have && hasPrice(c); });
+    var box = $("priceSum");
+    box.textContent = "";
+    if (!total) return;
+    if (!priced.length) { box.textContent = "Noch keine Preise eingetragen."; return; }
+    box.appendChild(document.createTextNode(state.snapshot || state.app
+      ? "Die " + open.length + " Karten, die noch fehlen, kosten zusammen "
+      : "Preise bei " + priced.length + " von " + total + " Karten eingetragen. Die fehlenden davon kosten zusammen "));
+    box.appendChild(el("b", null, fmt(open.reduce(function (s, c) { return s + c.price; }, 0))));
+    box.appendChild(document.createTextNode("."));
+  }
+
+  function renderIndex(groups) {
+    var rows = $("eraRows");
+    rows.textContent = "";
+    $("allSets").setAttribute("aria-pressed", String(state.set === "alle"));
+    $("allSets").textContent = "Alle Sets anzeigen";
+    $("idxHint").textContent = groups.length + " Sets" + (state.set !== "alle" ? " · gewählt: " + selLabel() : "");
+    ERAS.forEach(function (era) {
+      var sets = groups.filter(function (g) { return g.era === era.k; });
+      if (!sets.length) return;
+      var eraSel = state.set === "era:" + era.k;
+      var hasSel = eraSel || sets.some(function (x) { return x.name === state.set; });
+      var isOpen = state.openEras[era.k] === true || (hasSel && state.openEras[era.k] !== false);
+      var row = el("div", "era-row" + (isOpen ? " open" : ""));
+      row.style.setProperty("--era", eraVar(era.k));
+      var lab = el("button", "era-label");
+      lab.type = "button";
+      lab.setAttribute("aria-expanded", String(isOpen));
+      lab.addEventListener("click", function () { state.openEras[era.k] = !isOpen; saveUi(); renderIndex(groupSets()); });
+      var b = el("b");
+      b.appendChild(el("span", "dot"));
+      var ep = pic("era", era.k, "era-logo-s", era.label);
+      if (ep) { b.appendChild(ep); b.title = era.label; } else b.appendChild(document.createTextNode(era.label));
+      lab.appendChild(b);
+      var eh = 0, et = 0, ed = 0; sets.forEach(function (x) { eh += x.have; et += x.cards.length; if (x.have === x.cards.length) ed++; });
+      var meta = el("span", "era-meta");
+      meta.appendChild(el("small", null, (era.years ? era.years + " · " : "") + sets.length + " Sets"));
+      meta.appendChild(el("small", "era-cnt" + (eh === et ? " full" : ""), eh + "/" + et + (ed ? " · " + ed + " komplett" : "")));
+      lab.appendChild(meta);
+      var emini = el("span", "mini era-mini"), efill = el("i"); efill.style.width = (et ? eh / et * 100 : 0) + "%"; emini.appendChild(efill); lab.appendChild(emini);
+      lab.appendChild(el("span", "era-chev"));
+      row.appendChild(lab);
+      var chips = el("div", "chips");
+      chips.hidden = !isOpen;
+      sets.forEach(function (s) {
+        var c = el("button", "setchip" + (s.have === s.cards.length ? " done" : ""));
+        c.type = "button";
+        c.setAttribute("aria-pressed", String(state.set === s.name));
+        c.title = s.name + (s.when ? " · " + s.when : "");
+        var top = el("span", "sc-top");
+        var nm = el("span", "sc-name");
+        var cp = pic("set", s.name, "chip-logo", s.name);
+        if (cp) { nm.appendChild(cp); if (/Promos/.test(s.name)) nm.appendChild(document.createTextNode(s.name)); }
+        else { nm.appendChild(codeBadge(s.name)); nm.appendChild(document.createTextNode(s.name)); }
+        top.appendChild(nm);
+        top.appendChild(el("span", "sc-n", s.have + "/" + s.cards.length));
+        c.appendChild(top);
+        var mini = el("span", "mini"), fill = el("i");
+        fill.style.width = (s.have / s.cards.length * 100) + "%";
+        mini.appendChild(fill);
+        c.appendChild(mini);
+        c.addEventListener("click", function () { pickSet(state.set === s.name ? "alle" : s.name, true); });
+        chips.appendChild(c);
+      });
+      row.appendChild(chips);
+      rows.appendChild(row);
+    });
+  }
+
+  function renderSetSelect(groups) {
+    var sel = $("setSel");
+    sel.textContent = "";
+    var all = el("option", null, "Alle Sets");
+    all.value = "alle";
+    sel.appendChild(all);
+    ERAS.forEach(function (era) {
+      var sets = groups.filter(function (g) { return g.era === era.k; });
+      if (!sets.length) return;
+      var og = document.createElement("optgroup");
+      og.label = era.label;
+      var eo = el("option", null, "Ganze Ära: " + era.label + " (" + sets.reduce(function (a, x) { return a + x.have; }, 0) + "/" + sets.reduce(function (a, x) { return a + x.cards.length; }, 0) + ")");
+      eo.value = "era:" + era.k;
+      og.appendChild(eo);
+      sets.forEach(function (s) {
+        var o = el("option", null, s.name + " (" + s.have + "/" + s.cards.length + ")");
+        o.value = s.name;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+    if (state.set !== "alle" && state.set.indexOf("era:") !== 0 && !groups.some(function (g) { return g.name === state.set; })) state.set = "alle";
+    if (state.set.indexOf("era:") === 0 && !groups.some(function (g) { return g.era === state.set.slice(4); })) state.set = "alle";
+    sel.value = state.set;
+    buildSetPanel(groups);
+    var dl = $("setList");
+    dl.textContent = "";
+    SETS.forEach(function (s) { var o = document.createElement("option"); o.value = s[0]; dl.appendChild(o); });
+  }
+
+  function buildSetPanel(groups) {
+    var pn = $("setPanel"), btn = $("setBtn");
+    pn.textContent = "";
+    function item(cls, label, count, val) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = cls + (state.set === val ? " cur" : "");
+      b.appendChild(el("span", null, label)); if (count) b.appendChild(el("span", null, count));
+      b.addEventListener("click", function () { pn.hidden = true; btn.setAttribute("aria-expanded", "false"); pickSet(val, false); });
+      pn.appendChild(b);
+    }
+    item("sp-all", "Alle Sets", "", "alle");
+    ERAS.forEach(function (era) {
+      var sets = groups.filter(function (g) { return g.era === era.k; });
+      if (!sets.length) return;
+      var hv = sets.reduce(function (a, x) { return a + x.have; }, 0), tt = sets.reduce(function (a, x) { return a + x.cards.length; }, 0);
+      item("sp-era", era.label, hv + "/" + tt, "era:" + era.k);
+      sets.forEach(function (s) { item("sp-set", s.name, s.have + "/" + s.cards.length, s.name); });
+    });
+    var cur = $("setSel"), t = cur.options[cur.selectedIndex];
+    btn.textContent = !t ? "Alle Sets" : state.set.indexOf("era:") === 0 ? "Ganze Ära: " + (ERAMAP[state.set.slice(4)] || {}).label : t.text;
+    btn.classList.toggle("on", state.set !== "alle");
+  }
+  (function () {
+    var btn = $("setBtn"), pn = $("setPanel");
+    btn.addEventListener("click", function () { pn.hidden = !pn.hidden; btn.setAttribute("aria-expanded", String(!pn.hidden)); });
+    document.addEventListener("click", function (e) { if (!pn.hidden && !$("setPick").contains(e.target)) { pn.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pn.hidden) { pn.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
+  })();
+
+  function openDividers() {
+    var ov = $("divOv");
+    if (!ov) { ov = el("div"); ov.id = "divOv"; document.body.appendChild(ov); }
+    ov.textContent = "";
+    var bar = el("div", "dv-bar"), wrap = el("div", "dv-pages");
+    var wI = document.createElement("input"), hI = document.createElement("input");
+    wI.type = hI.type = "number"; wI.value = "63"; hI.value = "88"; wI.min = hI.min = "30"; wI.step = hI.step = "1";
+    var lw = el("label", null, "Breite mm "), lh = el("label", null, "Höhe mm ");
+    lw.appendChild(wI); lh.appendChild(hI);
+    var stSel = document.createElement("select"), lst = el("label", null, "Stil ");
+    [["hell", "Hell (spart Tinte)"], ["nacht", "Nacht (dunkel)"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; stSel.appendChild(op); });
+    lst.appendChild(stSel);
+    var pr = el("button", "pri", "Drucken"), cl = el("button", null, "Schließen");
+    var info = el("small", null, "Format wie eine Pokémon-Karte: 63 × 88 mm, 3 × 3 pro A4-Seite hochkant. Beim Drucken die Skalierung auf 100 % stellen und an den gestrichelten Linien schneiden.");
+    bar.appendChild(el("strong", null, "Trennkarten"));
+    bar.appendChild(lst); bar.appendChild(lw); bar.appendChild(lh); bar.appendChild(pr); bar.appendChild(cl); bar.appendChild(info);
+    ov.appendChild(bar); ov.appendChild(wrap);
+    var sets = groupSets();
+    function build() {
+      var w = Math.max(30, Number(wI.value) || 63), hh = Math.max(30, Number(hI.value) || 88);
+      var cols = Math.max(1, Math.floor(200 / w)), rows = Math.max(1, Math.floor(287 / hh)), per = cols * rows;
+      wrap.textContent = "";
+      wrap.className = "dv-pages" + (stSel.value === "hell" ? " dv-light" : "");
+      for (var p = 0; p < sets.length; p += per) {
+        var pg = el("div", "dv-page");
+        pg.style.setProperty("--w", w + "mm"); pg.style.setProperty("--h", hh + "mm");
+        pg.style.setProperty("--cols", cols); pg.style.setProperty("--rows", rows);
+        sets.slice(p, p + per).forEach(function (s) {
+          var c = el("div", "dv-card"), era = ERAMAP[s.era];
+          c.appendChild(el("p", "dv-era", era ? era.label : ""));
+          var lg = el("div", "dv-logo"), im = pic("set", s.name, "dv-img", s.name);
+          if (im) { var mo = el("div", "dv-moon"); mo.appendChild(im); lg.appendChild(mo); }
+          c.appendChild(lg);
+          c.appendChild(el("p", "dv-name", s.name));
+          c.appendChild(el("p", "dv-meta", (s.when ? s.when + " · " : "") + (CODES[s.name] || "")));
+          pg.appendChild(c);
+        });
+        wrap.appendChild(pg);
+      }
+    }
+    stSel.addEventListener("change", build); wI.addEventListener("change", build); hI.addEventListener("change", build);
+    pr.addEventListener("click", function () { window.print(); });
+    cl.addEventListener("click", closeDividers);
+    build();
+    ov.classList.add("on"); document.body.classList.add("printing-div"); ov.scrollTop = 0;
+  }
+  function closeDividers() {
+    var ov = $("divOv"); if (ov) ov.classList.remove("on");
+    document.body.classList.remove("printing-div");
+  }
+  $("divBtn").addEventListener("click", openDividers);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("divOv") && $("divOv").classList.contains("on")) closeDividers(); });
+
+  function pickSet(name, scroll) {
+    state.set = name;
+    saveUi();
+    render();
+    if (scroll) {
+      var tb = document.querySelector(".toolbar");
+      var y = $("list").getBoundingClientRect().top + window.pageYOffset - (tb ? tb.offsetHeight : 0) - 8;
+      try { window.scrollTo({ top: y, behavior: "smooth" }); } catch (e) { window.scrollTo(0, y); }
+    }
+  }
+
+  function renderSeg() {
+    $("show").value = state.show; $("art").value = state.art; $("price").value = state.price; $("sort").value = state.sort;
+    [["show", "alle"], ["art", "alle"], ["price", ""], ["setSel", "alle"]].forEach(function (p) { $(p[0]).classList.toggle("on", $(p[0]).value !== p[1]); });
+    $("setBtn").classList.toggle("on", state.set !== "alle");
+    var act = state.set !== "alle" || state.show !== "alle" || state.art !== "alle" || !!state.price || (state.sort !== "alt" && state.sort !== "neu");
+    $("filtBtn").classList.toggle("act", act);
+  }
+
+  /* ---------- render: tiles ---------- */
+  function priceInfo(c) {
+    var has = hasPrice(c), note = has && c.priceNote ? String(c.priceNote) : "";
+    var parts = note ? note.split(/,\s*/) : [], lbl = "Preis", extra = [];
+    parts.forEach(function (p) {
+      if (/^Reverse Holo/i.test(p)) lbl = "Reverse Holo";
+      else if (/^Holo/i.test(p) && lbl === "Preis") lbl = "Holo";
+      else if (/^Normal$/i.test(p)) lbl = "Normal";
+      else if (/^(Englisch|nicht DE)$/i.test(p)) return;
+      else extra.push(p);
+    });
+    if (lbl === "Preis" && /Holo/i.test(c.rarity || "") && !/Reverse/i.test(c.rarity || "")) lbl = "Holo";
+    var two = has && typeof c.price2 === "number";
+    var altc = (!two && c.alt && typeof c.alt.price === "number") ? c.alt : null;
+    return { has: has, lbl: lbl, extra: extra, two: two, altc: altc, holoish: has && !two && !altc && /Holo/.test(lbl) };
+  }
+  function trendEl(c) {
+    if (!hasPrice(c) || typeof c.pricePrev !== "number") return null;
+    var dd = Math.round((c.price - c.pricePrev) * 100);
+    var tr = el("span", "p-trend " + (dd > 0 ? "up" : dd < 0 ? "down" : "flat"), dd > 0 ? "▲" : dd < 0 ? "▼" : "＝");
+    tr.title = "zuvor " + fmt(c.pricePrev) + (c.pricePrevDate ? " (Stand " + c.pricePrevDate + ")" : "");
+    tr.setAttribute("aria-label", (dd > 0 ? "teurer" : dd < 0 ? "günstiger" : "unverändert") + ", zuvor " + fmt(c.pricePrev));
+    return tr;
+  }
+  function priceRow(c) {
+    var editing = state.editing === c.id;
+    var row = el("div", "t-price" + (editing ? " editing" : ""));
+    if (editing) {
+      row.appendChild(el("span", "p-label", "Preis"));
+      var inp = el("input");
+      inp.type = "text"; inp.inputMode = "decimal"; inp.id = "price-" + c.id; inp.placeholder = "z. B. 4,50";
+      inp.setAttribute("aria-label", "Preis in Euro für " + c.name);
+      inp.value = state.editDraft != null ? state.editDraft : (hasPrice(c) ? String(c.price).replace(".", ",") : "");
+      inp.addEventListener("input", function () { state.editDraft = inp.value; inp.removeAttribute("aria-invalid"); });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); savePrice(c, inp); }
+        if (e.key === "Escape") { state.editing = null; renderList(); }
+      });
+      var ok = el("button", "p-btn p-save", "Speichern"); ok.type = "button";
+      ok.addEventListener("click", function () { savePrice(c, inp); });
+      var cancel = el("button", "p-btn", "Abbrechen"); cancel.type = "button";
+      cancel.addEventListener("click", function () { state.editing = null; renderList(); });
+      row.appendChild(inp); row.appendChild(ok); row.appendChild(cancel);
+      setTimeout(function () { var x = $("price-" + c.id); if (x && document.activeElement !== x) x.focus(); }, 0);
+      return row;
+    }
+    var pi = priceInfo(c), has = pi.has, lbl = pi.lbl, extra = pi.extra;
+    var two = pi.two;
+    var boxes = el("div", "p-boxes" + (two || /Holo/.test(lbl) ? "" : " one"));
+    var m = el("div", "pb main" + (/Holo/.test(lbl) ? " holo" : ""));
+    m.appendChild(el("span", "pb-l", has ? lbl : "Preis"));
+    var mv = el("span", "pb-v");
+    mv.appendChild(el("span", "p-val" + (has ? "" : " empty") + (has && fmt(c.price).length > 9 ? " xl" : ""), has ? fmt(c.price) : "noch kein Preis"));
+    var tr0 = trendEl(c); if (tr0) mv.appendChild(tr0);
+    m.appendChild(mv); boxes.appendChild(m);
+    var altc = pi.altc, holoish = pi.holoish;
+    if (altc) {
+      var a4 = el("div", "pb alt");
+      a4.appendChild(el("span", "pb-l", (altc.label || "Normal") + (altc.lang === "E" ? " · EN" : "")));
+      var av4 = el("span", "pb-v"); av4.appendChild(el("span", "p-val", fmt(altc.price)));
+      if (altc.cm) { var al4 = el("a", "pb-link"); al4.href = altCm(c); al4.target = "_blank"; al4.rel = "noopener"; al4.title = "Normalversion auf Cardmarket"; al4.setAttribute("aria-label", "Normalversion auf Cardmarket öffnen"); al4.insertAdjacentHTML("beforeend", EXT); av4.appendChild(al4); }
+      a4.appendChild(av4); boxes.appendChild(a4); boxes.className = "p-boxes";
+    }
+    if (holoish) {
+      var a3 = el("div", "pb alt open");
+      a3.appendChild(el("span", "pb-l", "Normal"));
+      var av3 = el("span", "pb-v"); av3.appendChild(el("span", "p-val empty", "keine gefunden")); a3.appendChild(av3);
+      boxes.appendChild(a3); boxes.className = "p-boxes";
+    }
+    if (two) {
+      var a2 = el("div", "pb alt");
+      a2.appendChild(el("span", "pb-l", c.price2Label || "Variante"));
+      var av = el("span", "pb-v"); av.appendChild(el("span", "p-val" + (fmt(c.price2).length > 9 ? " xl" : ""), fmt(c.price2))); a2.appendChild(av);
+      boxes.appendChild(a2);
+    }
+    row.appendChild(boxes);
+    var meta = el("div", "p-meta");
+    var ct = condTxt(c); if (ct) { var cte = el("span", "p-tag cond", ct); cte.title = "Der Preis ist das günstigste Angebot in diesem Zustand oder besser, in dieser Sprache"; meta.appendChild(cte); }
+    extra.forEach(function (t) { meta.appendChild(el("span", "p-tag", t)); });
+    if (has && c.priceDate) meta.appendChild(el("span", "p-date", "Stand " + c.priceDate));
+    if (state.canWrite && state.db && !state.snapshot && !state.app) {
+      var ed = el("button", "p-edit", has ? "ändern" : "eintragen"); ed.type = "button";
+      ed.addEventListener("click", function () { state.editing = c.id; state.editDraft = null; renderList(); });
+      meta.appendChild(ed);
+    }
+    row.appendChild(meta);
+    return row;
+  }
+  function savePrice(c, inp) {
+    if (!state.db) return;
+    var s = String(inp.value).trim().replace(/[\s€]/g, "").replace(",", ".");
+    var upd;
+    if (s === "") upd = { price: null, priceDate: "" };
+    else {
+      var n = Number(s);
+      if (!isFinite(n) || n < 0 || n > 100000) { inp.setAttribute("aria-invalid", "true"); inp.focus(); return; }
+      upd = { price: Math.round(n * 100) / 100, priceDate: new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) };
+      if (hasPrice(c) && Math.round(c.price * 100) !== Math.round(upd.price * 100)) { upd.pricePrev = c.price; upd.pricePrevDate = c.priceDate || ""; }
+    }
+    state.editing = null; state.editDraft = null;
+    state.db.collection("cards").doc(c.id).update(upd).catch(handleWriteError);
+    renderList();
+  }
+
+  function tile(c, showSet) {
+    var li = el("li", "tile" + (c.have ? " have" : ""));
+    li.style.setProperty("--era", eraVar(setInfo(setName(c)).era));
+    var top = el("div", "t-top");
+    var ts = el("span", "t-set");
+    ts.appendChild(el("span", "dot"));
+    var tsTxt = showSet ? setName(c) : (c.rarity || "");
+    ts.appendChild(document.createTextNode(tsTxt));
+    if (tsTxt.length > 16) ts.classList.add("long");
+    top.appendChild(ts);
+    if (c.number) top.appendChild(el("span", "t-num", "#" + c.number));
+    li.appendChild(top);
+    var iu = imgUrl(c);
+    if (iu) {
+      var im = el("img", "t-img");
+      im.src = iu; im.alt = c.name + (c.number ? " " + c.number : ""); im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer";
+      im.addEventListener("error", function () { im.remove(); });
+      im.tabIndex = 0; im.setAttribute("role", "button"); im.title = "Groß ansehen";
+      im.addEventListener("click", function () { openZoom(im.src, im.alt); });
+      im.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openZoom(im.src, im.alt); } });
+      li.appendChild(im);
+    }
+    var h = el("h4", "t-name", c.name);
+    if (c.de && c.de !== c.name) h.appendChild(el("span", "t-de", c.de));
+    li.appendChild(h);
+    var tags = el("div", "t-tags");
+    if (showSet && c.rarity) tags.appendChild(el("span", "pill", c.rarity));
+    if (c.artist) tags.appendChild(el("span", "pill", c.artist));
+    if (c.iss) { var iss = el("span", "pill iss", "War auf der ISS"); iss.title = "Sophie Adenot hat diese Karte 2026 mit zur Internationalen Raumstation genommen."; tags.appendChild(iss); }
+    if (tags.childNodes.length) li.appendChild(tags);
+    li.appendChild(priceRow(c));
+    if (c.alt && c.alt.number && typeof c.alt.price !== "number") {
+      var alt = el("div", "t-alt");
+      alt.appendChild(el("span", "alt-l", c.alt.label || "Variante"));
+      alt.appendChild(el("span", "t-num", "#" + c.alt.number));
+      if (typeof c.alt.price === "number") alt.appendChild(el("span", "alt-p", fmt(c.alt.price)));
+      if (c.alt.cm) {
+        var al = el("a", "cm"); al.href = cmUrl({ cm: c.alt.cm, set: c.set, name: c.name }); al.target = "_blank"; al.rel = "noopener";
+        al.appendChild(el("span", "lbl", "Cardmarket")); al.setAttribute("aria-label", c.alt.label + " auf Cardmarket öffnen"); al.insertAdjacentHTML("beforeend", EXT);
+        alt.appendChild(al);
+      }
+      li.appendChild(alt);
+    }
+
+    li.appendChild(footOf(c));
+    return li;
+  }
+  function footOf(c) {
+    var foot = el("div", "t-foot");
+    if (state.snapshot) {
+      if (c.have) { var hv = el("span", "collect"); hv.setAttribute("aria-pressed", "true"); hv.innerHTML = STAR; hv.appendChild(document.createTextNode("Schon im Binder")); foot.appendChild(hv); }
+    } else {
+      var b = el("button", "collect"); b.type = "button"; b.innerHTML = STAR;
+      b.appendChild(el("span", "lbl", c.have ? "Gesammelt" : "Sammeln"));
+      b.setAttribute("aria-pressed", String(!!c.have));
+      b.setAttribute("aria-label", (c.have ? "Gesammelt: " : "Als gesammelt markieren: ") + c.name);
+      b.disabled = !state.canWrite || !state.db || !!state.pending[c.id];
+      b.addEventListener("click", function () { toggleHave(c); });
+      foot.appendChild(b);
+    }
+    if (state.canWrite && state.db && !state.snapshot && !state.app) {
+      var armed = state.armed === c.id;
+      var d = el("button", "del" + (armed ? " armed" : "")); d.type = "button";
+      if (armed) d.textContent = "Entfernen?"; else d.innerHTML = TRASH;
+      d.setAttribute("aria-label", armed ? "Wirklich entfernen: " + c.name : "Entfernen: " + c.name);
+      d.addEventListener("click", function () { removeCard(c); });
+      foot.appendChild(d);
+    }
+    var a = el("a", "cm"); a.href = cmUrl(c); a.target = "_blank"; a.rel = "noopener";
+    a.appendChild(el("span", "lbl", c.cm && c.cmExact !== false ? (/\(JP\)/.test(c.set || "") ? "Cardmarket JP" : "Cardmarket") : "Cardmarket-Suche")); a.setAttribute("aria-label", "Auf Cardmarket öffnen: " + c.name);
+    a.insertAdjacentHTML("beforeend", EXT);
+    foot.appendChild(a);
+    return foot;
+  }
+  /* ---------- Listenansicht (Messe) ---------- */
+  function row(c, showSet) {
+    var li = el("li", "row" + (c.have ? " have" : ""));
+    li.style.setProperty("--era", eraVar(setInfo(setName(c)).era));
+    var th = el("button", "r-thumb"); th.type = "button";
+    var iu = imgUrl(c);
+    if (iu) {
+      var im = el("img"); im.src = iu; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer";
+      im.addEventListener("error", function () { im.remove(); });
+      th.appendChild(im);
+      th.setAttribute("aria-label", "Bild groß: " + c.name);
+      th.addEventListener("click", function () { openZoom(iu, c.name + (c.number ? " " + c.number : "")); });
+    } else { th.disabled = true; th.setAttribute("aria-label", "Kein Bild"); }
+    if (c.have) th.insertAdjacentHTML("beforeend", '<span class="r-star">' + STAR + '</span>');
+    li.appendChild(th);
+
+    var mb = el("button", "r-main"); mb.type = "button";
+    mb.setAttribute("aria-expanded", String(!!state.open[c.id]));
+    var nm = el("span", "r-name", c.name);
+    if (c.de && c.de !== c.name) nm.appendChild(el("span", "r-de", c.de));
+    mb.appendChild(nm);
+    var sub = el("span", "r-sub");
+    var sn = setName(c);
+    if (showSet) sub.appendChild(codeBadge(sn));
+    if (c.number) sub.appendChild(el("span", "r-num", "#" + c.number));
+    sub.appendChild(el("span", "r-set", showSet ? sn : (c.rarity || "")));
+    mb.appendChild(sub);
+    if (c.have && showSet) mb.appendChild(el("span", "r-have", "Im Binder"));
+    mb.addEventListener("click", function () { state.open[c.id] = !state.open[c.id]; var n = row(c, showSet); li.replaceWith(n); var b2 = n.querySelector(".r-main"); if (b2) b2.focus(); });
+    li.appendChild(mb);
+
+    var pi = priceInfo(c);
+    var pr = el("div", "r-price");
+    if (pi.has) {
+      if (pi.lbl !== "Preis") pr.appendChild(el("span", "r-pl" + (/Holo/.test(pi.lbl) ? " holo" : ""), pi.lbl === "Reverse Holo" ? "Rev. Holo" : pi.lbl));
+      var pv = el("span", "r-pv", fmt(c.price));
+      var tr = trendEl(c); if (tr) pv.appendChild(tr);
+      pr.appendChild(pv);
+      var p2 = null;
+      if (pi.two) p2 = [c.price2Label || "Variante", c.price2];
+      else if (pi.altc) p2 = [(pi.altc.label || "Normal") + (pi.altc.lang === "E" ? " EN" : ""), pi.altc.price];
+      if (p2) { var p2e = el("span", "r-p2", p2[0] + " "); p2e.appendChild(el("b", null, fmt(p2[1]))); pr.appendChild(p2e); }
+      var ct = condTxt(c); if (ct) pr.appendChild(el("span", "r-cond", ct));
+    } else pr.appendChild(el("span", "r-none", "kein Preis"));
+    li.appendChild(pr);
+
+    var a = el("a", "r-cm"); a.href = cmUrl(c); a.target = "_blank"; a.rel = "noopener";
+    a.setAttribute("aria-label", "Auf Cardmarket öffnen: " + c.name);
+    a.innerHTML = EXT; a.appendChild(el("span", "r-cml", "CM"));
+    li.appendChild(a);
+
+    if (state.open[c.id]) {
+      var det = el("div", "r-detail");
+      var tags = el("div", "t-tags");
+      if (c.rarity) tags.appendChild(el("span", "pill", c.rarity));
+      if (c.artist) tags.appendChild(el("span", "pill", c.artist));
+      if (c.iss) tags.appendChild(el("span", "pill iss", "War auf der ISS"));
+      if (tags.childNodes.length) det.appendChild(tags);
+      if (c.note) det.appendChild(el("p", "t-note", c.note));
+      if (state.editing === c.id) det.appendChild(priceRow(c));
+      else {
+        var info = el("div", "r-info");
+        if (hasPrice(c) && c.priceDate) info.appendChild(el("span", null, "Preis vom " + c.priceDate));
+        if (hasPrice(c) && typeof c.pricePrev === "number") info.appendChild(el("span", null, "davor " + fmt(c.pricePrev) + (c.pricePrevDate ? " (" + c.pricePrevDate + ")" : "")));
+        pi.extra.forEach(function (t) { info.appendChild(el("span", "p-tag", t)); });
+        if (state.canWrite && state.db && !state.snapshot && !state.app) {
+          var ed = el("button", "p-edit", hasPrice(c) ? "Preis ändern" : "Preis eintragen"); ed.type = "button";
+          ed.addEventListener("click", function () { state.editing = c.id; state.editDraft = null; renderList(); });
+          info.appendChild(ed);
+        }
+        if (info.childNodes.length) det.appendChild(info);
+      }
+      if (pi.altc && pi.altc.cm) {
+        var al = el("a", "r-altlink"); al.href = altCm(c); al.target = "_blank"; al.rel = "noopener";
+        al.textContent = "Normalversion" + (pi.altc.number ? " #" + pi.altc.number : "") + " auf Cardmarket";
+        al.insertAdjacentHTML("beforeend", EXT);
+        det.appendChild(al);
+      }
+      det.appendChild(footOf(c));
+      li.appendChild(det);
+    }
+    return li;
+  }
+  function listOf(cards, showSet) {
+    var ul;
+    if (state.view === "list") { ul = el("ul", "rows"); cards.forEach(function (c) { ul.appendChild(row(c, showSet)); }); }
+    else { ul = el("ul", "tiles"); cards.forEach(function (c) { ul.appendChild(tile(c, showSet)); }); }
+    return ul;
+  }
+  var ICON_LIST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><rect x="3.5" y="4.5" width="3" height="3" rx=".6"/><rect x="3.5" y="10.5" width="3" height="3" rx=".6"/><rect x="3.5" y="16.5" width="3" height="3" rx=".6"/></svg>';
+  var ICON_GRID = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>';
+  function renderViewBtn() {
+    var b = $("viewBtn"); if (!b) return;
+    var lst = state.view === "list";
+    b.innerHTML = lst ? ICON_GRID : ICON_LIST;
+    b.appendChild(el("span", null, lst ? "Kacheln" : "Liste"));
+    b.title = lst ? "Als Kacheln zeigen" : "Als kompakte Liste zeigen";
+    b.setAttribute("aria-label", b.title);
+  }
+  function statusBox(title, text) { var s = el("div", "status"); s.appendChild(el("strong", null, title)); s.appendChild(document.createTextNode(text)); return s; }
+
+  function renderList() {
+    var main = $("list");
+    main.textContent = "";
+    var fs = $("filterSum");
+    fs.textContent = "";
+    if (state.error) { main.appendChild(statusBox("Die Liste lässt sich gerade nicht laden", state.error)); return; }
+    if (!state.loaded) { main.appendChild(statusBox("Liste wird geladen", "Einen Moment, die Karten kommen gleich.")); return; }
+    if (!state.cards.length) { main.appendChild(statusBox("Noch keine Karten in der Liste", "Tipp oben auf „+ Karte“ und trag deine erste Space-Karte ein.")); return; }
+
+    var shown = state.cards.filter(matches);
+    if (shown.length && state.q) {
+    } else if (shown.length) {
+      var sum = shown.reduce(function (s, c) { return s + (hasPrice(c) ? c.price : 0); }, 0);
+      fs.appendChild(document.createTextNode(shown.length + (shown.length === 1 ? " Karte" : " Karten") + (state.set !== "alle" ? " aus " + selLabel() : "") + " angezeigt, zusammen "));
+      fs.appendChild(el("b", null, fmt(sum)));
+      fs.appendChild(document.createTextNode("."));
+    } else {
+      main.appendChild(statusBox("Keine Treffer", state.show === "fehlt" ? "Hier fehlt keine Karte mehr, oder die Suche passt auf nichts. Unter Filter steht „Nur fehlende“ an." : "Probier den deutschen oder englischen Namen, das Set oder Kürzel und Nummer, zum Beispiel „SK 32“."));
+      return;
+    }
+
+    if (state.q && state.sort !== "preis-auf" && state.sort !== "preis-ab") {
+      var res = shown.slice().sort(relCmp);
+      var rs = el("section", "era results");
+      var rh = el("div", "era-head");
+      rh.appendChild(el("h2", null, "Treffer"));
+      rh.appendChild(el("span", "count", res.length + (res.length === 1 ? " Karte" : " Karten") + " · " + res.filter(function (c) { return c.have; }).length + " im Binder"));
+      rs.appendChild(rh);
+      var rl = listOf(res, true); rl.style.marginTop = "14px"; rs.appendChild(rl);
+      main.appendChild(rs);
+      return;
+    }
+    if (state.sort === "preis-auf" || state.sort === "preis-ab") {
+      var sorted = shown.slice().sort(function (a, b) {
+        var pa = hasPrice(a) ? a.price : Infinity, pb = hasPrice(b) ? b.price : Infinity;
+        if (pa === pb) return a.name.localeCompare(b.name, "de");
+        return state.sort === "preis-auf" ? pa - pb : (pb === Infinity ? -1 : pa === Infinity ? 1 : pb - pa);
+      });
+      var sec = el("section", "era");
+      var hd = el("div", "era-head");
+      hd.appendChild(el("h2", null, state.sort === "preis-auf" ? "Günstigste zuerst" : "Teuerste zuerst"));
+      hd.appendChild(el("span", "count", sorted.length + " Karten"));
+      sec.appendChild(hd);
+      var ul = listOf(sorted, true);
+      ul.style.marginTop = "16px";
+      sec.appendChild(ul);
+      main.appendChild(sec);
+      return;
+    }
+
+    var groups = groupSets();
+    var eras = ERAS.slice();
+    if (state.sort === "neu") { groups.reverse(); eras.reverse(); }
+    eras.forEach(function (era) {
+      var sets = groups.filter(function (g) { return g.era === era.k; });
+      var blocks = [];
+      sets.forEach(function (s) {
+        var list = s.cards.filter(matches).sort(numCmp);
+        if (list.length) blocks.push({ s: s, list: list });
+      });
+      if (!blocks.length) return;
+      var sec = el("section", "era");
+      sec.style.setProperty("--era", eraVar(era.k));
+      var head = el("div", "era-head");
+      var h2 = el("h2");
+      h2.appendChild(el("span", "dot"));
+      var hp = pic("era", era.k, "era-logo", era.label);
+      if (hp) h2.appendChild(hp); else h2.appendChild(document.createTextNode(era.label));
+      head.appendChild(h2);
+      var allInEra = [].concat.apply([], sets.map(function (s) { return s.cards; }));
+      head.appendChild(el("span", "count", (era.years ? era.years + " · " : "") + allInEra.filter(function (c) { return c.have; }).length + " von " + allInEra.length + " gesammelt"));
+      sec.appendChild(head);
+      var setsBox = el("div", "sets");
+      sec.appendChild(setsBox);
+      blocks.forEach(function (bk) {
+        var s = bk.s;
+        var box = el("div", "set");
+        box.id = "set-" + s.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        var sh = el("div", "set-head");
+        var h3 = el("h3");
+        var lp = pic("set", s.name, "set-logo", s.name);
+        if (lp) { h3.appendChild(lp); h3.title = s.name; if (/Promos/.test(s.name)) h3.appendChild(document.createTextNode(s.name)); }
+        else { h3.appendChild(codeBadge(s.name)); h3.appendChild(document.createTextNode(s.name)); }
+        sh.appendChild(h3);
+        var meta = el("span", "set-meta");
+        meta.appendChild(document.createTextNode((s.when ? s.when + " · " : "")));
+        meta.appendChild(el("span", s.have === s.cards.length ? "full" : "", s.have + " von " + s.cards.length + " gesammelt"));
+        sh.appendChild(meta);
+        if (s.link) {
+          var lk = el("a", "set-link", "Set auf Cardmarket");
+          lk.href = s.link; lk.target = "_blank"; lk.rel = "noopener";
+          lk.insertAdjacentHTML("beforeend", EXT);
+          sh.appendChild(lk);
+        }
+        box.appendChild(sh);
+        var ul = listOf(bk.list, false);
+        box.appendChild(ul);
+        if (state.view !== "list") { box.classList.add(bk.list.length <= 4 ? "small" : "big"); box.style.setProperty("--n", bk.list.length); }
+        setsBox.appendChild(box);
+      });
+      main.appendChild(sec);
+    });
+  }
+
+
+  function render() {
+    var groups = groupSets();
+    renderRing();
+    renderIndex(groups);
+    renderSetSelect(groups);
+    renderSeg();
+    renderList();
+    $("openAdd").disabled = !state.db || !state.canWrite;
+    $("openAdd").hidden = state.snapshot || state.app;
+  }
+
+  /* ---------- actions ---------- */
+  function handleWriteError(err) {
+    var msg;
+    if (err && err.code === "invalid_argument") { state.canWrite = false; msg = "Du kannst diese Liste nur ansehen."; }
+    else if (err && err.code === "quota_exceeded") msg = "Die Liste ist voll. Entferne ein paar Karten und versuch es nochmal.";
+    else msg = "Speichern hat nicht geklappt. Versuch es gleich nochmal.";
+    $("fMsg").textContent = msg;
+  }
+  function toggleHave(c) {
+    if (!state.db || state.pending[c.id]) return;
+    state.pending[c.id] = true;
+    render();
+    state.db.collection("cards").doc(c.id).update(c.have ? { have: false } : { have: true, haveAt: Date.now() }).catch(handleWriteError).then(function () { delete state.pending[c.id]; render(); });
+  }
+  var armTimer = null;
+  function removeCard(c) {
+    if (!state.db) return;
+    if (state.armed !== c.id) {
+      state.armed = c.id; clearTimeout(armTimer);
+      armTimer = setTimeout(function () { state.armed = null; render(); }, 3500);
+      render(); return;
+    }
+    state.armed = null; clearTimeout(armTimer);
+    state.db.collection("cards").doc(c.id).delete().catch(handleWriteError);
+  }
+
+  function toResults() {
+    var an = $("tbAnchor"); if (!an) return;
+    var y = an.getBoundingClientRect().top + window.pageYOffset;
+    if (Math.abs(window.pageYOffset - y) > 2) window.scrollTo(0, y);
+  }
+  try { if (window.matchMedia("(pointer: fine)").matches) $("q").placeholder = "Name, Set oder Nr.  ·  Taste / springt hierher"; } catch (e) {}
+  document.addEventListener("keydown", function (e) {
+    var t = e.target, typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+    if (!typing && (e.key === "/" || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k"))) { e.preventDefault(); toResults(); $("q").focus(); $("q").select(); }
+  });
+  $("q").addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && $("q").value) { e.preventDefault(); e.stopPropagation(); $("q").value = ""; $("q").dispatchEvent(new Event("input")); }
+  });
+  $("q").addEventListener("input", function (e) { state.q = norm(e.target.value); document.body.classList.toggle("searching", !!state.q); renderList(); toResults(); });
+  $("setSel").addEventListener("change", function (e) { pickSet(e.target.value, false); });
+  $("viewBtn").addEventListener("click", function () { state.view = state.view === "list" ? "tiles" : "list"; saveUi(); renderViewBtn(); renderList(); });
+  $("divBtn2").addEventListener("click", function () { openDividers(); });
+  renderViewBtn();
+  $("allSets").addEventListener("click", function () { pickSet("alle", false); });
+  $("show").addEventListener("change", function (e) { state.show = e.target.value; saveUi(); renderSeg(); renderList(); });
+  $("art").addEventListener("change", function (e) { state.art = e.target.value; renderSeg(); renderList(); });
+  $("sort").addEventListener("change", function (e) { state.sort = e.target.value; saveUi(); renderSeg(); renderList(); });
+  $("price").addEventListener("change", function (e) { state.price = e.target.value; renderSeg(); renderList(); });
+  $("openAdd").addEventListener("click", function () { $("addForm").hidden = false; if (state.set !== "alle" && state.set.indexOf("era:") !== 0 && !$("fSet").value) $("fSet").value = state.set; $("fName").focus(); });
+  $("closeAdd").addEventListener("click", function () { $("addForm").hidden = true; });
+  $("addForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!state.db || !state.canWrite) return;
+    var name = $("fName").value.trim();
+    if (!name) { $("fMsg").textContent = "Gib mindestens den Kartennamen ein."; return; }
+    var cm = $("fCm").value.trim();
+    if (cm && !/^https:\/\/(www\.)?cardmarket\.com\//.test(cm)) { $("fMsg").textContent = "Der Link muss mit https://www.cardmarket.com/ beginnen."; return; }
+    var maxOrder = state.cards.reduce(function (m, c) { return Math.max(m, c.order || 0); }, 0);
+    var doc = { name: name, de: "", set: $("fSet").value.trim(), number: $("fNum").value.trim().replace(/^#/, ""), category: "normal", source: "eigene", rarity: "", artist: "", have: $("fHave").checked, art: false, note: $("fNote").value.trim(), order: maxOrder + 10 };
+    if (cm) { doc.cm = cm; doc.cmExact = true; }
+    $("fBtn").disabled = true;
+    state.db.collection("cards").add(doc).then(function () {
+      $("fMsg").textContent = name + " steht jetzt auf der Liste.";
+      ["fName", "fNum", "fNote", "fCm"].forEach(function (id) { $(id).value = ""; });
+      $("fHave").checked = false;
+    }).catch(handleWriteError).then(function () { $("fBtn").disabled = !state.canWrite; });
+  });
+
+  render();
+
+
+  /* ---------- app mode (installed copy, offline) ---------- */
+  if (window.SPACE_APP) {
+    state.app = true; state.canWrite = true;
+    var HK = "spaceBinderHave1", ov = {};
+    try { ov = JSON.parse(localStorage.getItem(HK) || "{}") || {}; } catch (e) { ov = {}; }
+    function saveOv() { try { localStorage.setItem(HK, JSON.stringify(ov)); } catch (e) {} }
+    state.cards = window.SPACE_DATA.map(function (c) { var o = ov[c.id]; if (o) { c.have = !!o.have; if (o.haveAt) c.haveAt = o.haveAt; } return c; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    state.imgs = window.SPACE_IMGS || {};
+    state.db = { collection: function () { return { doc: function (id) { return { update: function (o) {
+      var c = state.cards.filter(function (x) { return x.id === id; })[0]; if (c) { Object.assign(c, o); ov[id] = { have: !!c.have, haveAt: c.haveAt || 0 }; saveOv(); }
+      return Promise.resolve(); } }; } }; } };
+    state.loaded = true;
+    var lede = document.querySelector("footer");
+    if (lede) {
+      lede.insertBefore(el("p", "snapnote", "Preise vom " + (window.SPACE_DATE || "") + ", günstigstes Angebot auf Cardmarket. Zustand und Sprache stehen an der Karte."), lede.firstChild);
+      var bar = el("div", "appbar"), msg = el("div", "am", "");
+      var b1 = el("button", null, "Alle Bilder offline speichern"), b2 = el("button", null, "Haken sichern"), b3 = el("button", null, "Haken laden");
+      b1.type = b2.type = b3.type = "button";
+      var inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json"; inp.hidden = true;
+      bar.appendChild(b1); bar.appendChild(b2); bar.appendChild(b3); bar.appendChild(inp); bar.appendChild(msg);
+      var ps = $("priceSum"); ps.parentNode.insertBefore(bar, ps.nextSibling);
+      b1.onclick = function () {
+        if (!window.caches) { msg.textContent = "Dieser Browser kann nichts offline speichern."; return; }
+        var urls = {}; state.cards.forEach(function (c) { if (c.img) urls[c.img] = 1; }); Object.keys(state.imgs).forEach(function (k) { urls[state.imgs[k]] = 1; });
+        var list = Object.keys(urls), n = 0, fail = 0; b1.disabled = true;
+        caches.open("img-v1").then(function (cache) {
+          function next() {
+            var u = list.shift(); if (!u) return;
+            return cache.match(u).then(function (m) {
+              if (m) return;
+              return fetch(u, { mode: "cors" }).catch(function () { return fetch(u, { mode: "no-cors" }); }).then(function (r) { if (r && (r.ok || r.type === "opaque")) return cache.put(u, r); fail++; });
+            }).catch(function () { fail++; }).then(function () { n++; if (n % 10 === 0) msg.textContent = "Bilder " + n + " von " + (n + list.length) + (fail ? " · " + fail + " Fehler" : ""); return next(); });
+          }
+          var tot = list.length; msg.textContent = "Lade " + tot + " Bilder …";
+          return Promise.all([next(), next(), next(), next(), next(), next()]).then(function () { msg.textContent = fail ? "Fertig, " + fail + " Bilder fehlen noch. Nochmal tippen, wenn du Netz hast." : "Alle " + tot + " Bilder sind offline gespeichert."; b1.disabled = false; });
+        }).catch(function () { msg.textContent = "Speichern hat nicht geklappt."; b1.disabled = false; });
+      };
+      b2.onclick = function () {
+        var txt = JSON.stringify({ app: "space-binder", saved: new Date().toISOString(), have: ov });
+        var f = new File([txt], "space-binder-haken.json", { type: "application/json" });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+      };
+      b3.onclick = function () { inp.value = ""; inp.click(); };
+      inp.onchange = function () {
+        var f = inp.files && inp.files[0]; if (!f) return;
+        f.text().then(function (t) { var j = JSON.parse(t); if (!j || !j.have) throw 0; ov = j.have; saveOv(); location.reload(); }).catch(function () { msg.textContent = "Die Datei passt nicht."; });
+      };
+    }
+    render();
+    return;
+  }
+  /* ---------- snapshot (downloaded file) ---------- */
+  if (Array.isArray(window.SPACE_SNAPSHOT)) {
+    state.snapshot = true; state.canWrite = false;
+    state.cards = window.SPACE_SNAPSHOT.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+    state.loaded = true;
+    var lede = document.querySelector(".lede");
+    if (lede) lede.textContent = "Mond, Sterne, Planeten und Kometen auf Pokémon-Karten für Janiks Space-Binder. Set für Set vom Base Set bis heute.";
+    if (lede && window.SPACE_SNAPSHOT_DATE) lede.parentNode.appendChild(el("span", "snapnote", "Stand " + window.SPACE_SNAPSHOT_DATE + " · Preise: günstigstes deutsches Angebot in Near Mint auf Cardmarket"));
+    render();
+    return;
+  }
+
+  /* ---------- capabilities ---------- */
+  var cl = window.claude;
+  if (!cl || typeof cl.use !== "function") { state.error = "Öffne die Seite auf claude.ai oder in der Claude-App, dann erscheint deine Liste."; render(); return; }
+  cl.use("user").then(function (user) {
+    if (!user) return;
+    return user.can("data.write").then(function (ok) { if (ok === false) { state.canWrite = false; render(); } });
+  }).catch(function () {});
+  function setupImport() {
+    var btn = $("imgImp"), inp = $("imgFile");
+    if (!state.db || !state.assets || !state.canWrite) { btn.hidden = true; return; }
+    btn.hidden = false;
+    btn.onclick = function () { inp.value = ""; inp.click(); };
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      btn.disabled = true; btn.textContent = "Lese Datei …";
+      f.text().then(function (t) {
+        var map = JSON.parse(t), metaKeys = Object.keys(map).filter(function (k) { return /^(set|era):/.test(k) && !state.imgs[ik(k)]; }), rp = map.__replace === true, todo = state.cards.filter(function (c) { return (rp || !c.img) && map[imgKey(c)]; }), n = 0, fail = 0, q = todo.slice();
+        var metaNew = {}, total = todo.length + metaKeys.length, mq = metaKeys.slice();
+        function tick() { btn.textContent = "Bilder " + n + " / " + total + (fail ? " (" + fail + " Fehler)" : ""); }
+        function toBlob(d) { var bin = atob(d.split(",")[1]), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: /^data:([^;]+)/.exec(d)[1] }); }
+        function mworker() {
+          var k = mq.shift(); if (!k) return Promise.resolve();
+          return state.assets.upload(toBlob(map[k])).then(function (a) { metaNew[ik(k)] = a.url; n++; }, function () { fail++; }).then(function () { tick(); return mworker(); });
+        }
+        function worker() {
+          var c = q.shift(); if (!c) return Promise.resolve();
+          return Promise.resolve().then(function () { var d = map[imgKey(c)], bin = atob(d.split(",")[1]), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return state.assets.upload(new Blob([u], { type: "image/jpeg" })); })
+            .then(function (a) { var old = c.img; return state.db.collection("cards").doc(c.id).update({ img: a.url }).then(function () { var m = /\/_blob\/([0-9a-f]{32})/.exec(old || ""); if (rp && m && old !== a.url) return state.assets.delete(m[1]).catch(function () {}); }); })
+            .then(function () { n++; }, function () { fail++; })
+            .then(function () { tick(); return worker(); });
+        }
+        tick();
+        return Promise.all([worker(), worker(), worker(), mworker(), mworker(), mworker()]).then(function () {
+          if (Object.keys(metaNew).length) return state.db.collection("meta").doc("images").set(Object.assign({}, state.imgs, metaNew)).catch(function () { fail++; });
+        }).then(function () {
+          btn.disabled = false; btn.textContent = fail ? "Bilder erneut laden" : "Bilder fertig";
+        });
+      }).catch(function () { btn.disabled = false; btn.textContent = "Datei nicht lesbar"; });
+    };
+  }
+  cl.use("assets").then(function (a) { state.assets = a; setupImport(); }).catch(function () {});
+  cl.use("db").then(function (db) {
+    if (!db) { state.error = "Melde dich bei claude.ai an und öffne die Seite dort, dann erscheint deine Liste."; render(); return; }
+    state.db = db; setupImport();
+    db.collection("meta").doc("images").onSnapshot(function (d) { state.imgs = (d.exists && d.data()) ? Object.assign({}, d.data()) : {}; render(); }, function () {});
+    db.collection("cards").orderBy("order").onSnapshot(function (snap) {
+      state.cards = snap.docs.map(function (d) { var o = Object.assign({}, d.data()); o.id = d.id; return o; });
+      state.loaded = true;
+      render();
+    }, function (err) {
+      state.error = err && err.code === "revoked" ? "Der Zugriff auf diese Liste ist nicht mehr da." : "Lade die Seite neu, dann sollte es wieder klappen.";
+      render();
+    });
+  });
+})();
+</script>
+
+</body></html>
