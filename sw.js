@@ -1,4 +1,4 @@
-const V='sb-v1', IMG='img-v1';
+const V='sb-v2', IMG='img-v1';
 const SHELL=['./','index.html','data.js','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(V); await c.addAll(SHELL);
